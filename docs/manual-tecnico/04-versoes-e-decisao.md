@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 14/11/2026 (0.4.1: arquivar o DEC mais novo com um aprovado em vigor deixa de encerrar a demanda, no passo 8 do RF-13 e na seção nova "Arquivar o DEC mais novo"; textos revistos do 409 do S-01 e da T11 do substituído; regra de uso do S-02 com a rota de situação; S-03 e S-04 em "Limite conhecido"); 12/11/2026 (0.3.1: recusa da demanda do Awave não confirmada para o agente, antes do status final e do limite, na ordem da criação); 10/11/2026 (0.1.13: o DEC aprovado mais novo substitui o anterior, no lugar da recusa da A-02, com a recusa do DEC só do CTO sobre um aprovado de dupla aprovação, no RF-13 e no RF-14); 04/11/2026 (0.1.10: nomes do 201 tirados da demanda travada nos três `POST` e guarda dos `extras` também em `criarPacoteDecisaoComNomes`, no RF-10); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` e teste estático dos `extras` do DEC, no RF-10); 03/11/2026 (0.1.6: decisão recusada em demanda em status final, no RF-13) |
+| Atualizado em | 30/11/2026 (0.4.2: aprovação recusada em demanda de integração não confirmada, no RF-13 e no RF-14); 14/11/2026 (0.4.1: arquivar o DEC mais novo com um aprovado em vigor deixa de encerrar a demanda, no passo 8 do RF-13 e na seção nova "Arquivar o DEC mais novo"; textos revistos do 409 do S-01 e da T11 do substituído; regra de uso do S-02 com a rota de situação; S-03 e S-04 em "Limite conhecido"); 12/11/2026 (0.3.1: recusa da demanda do Awave não confirmada para o agente, antes do status final e do limite, na ordem da criação); 10/11/2026 (0.1.13: o DEC aprovado mais novo substitui o anterior, no lugar da recusa da A-02, com a recusa do DEC só do CTO sobre um aprovado de dupla aprovação, no RF-13 e no RF-14); 04/11/2026 (0.1.10: nomes do 201 tirados da demanda travada nos três `POST` e guarda dos `extras` também em `criarPacoteDecisaoComNomes`, no RF-10); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` e teste estático dos `extras` do DEC, no RF-10); 03/11/2026 (0.1.6: decisão recusada em demanda em status final, no RF-13) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-08 a RF-14 |
 | Fontes no código | `src/modules/especificacoes/`, `src/modules/pareceres-risco/`, `src/modules/pacotes-decisao/` (`criar.ts`, `decidir.ts`, `desatualizado.ts`, `substituido.ts`, `consultas.ts`, `schemas.ts`), `src/modules/demandas/consultas.ts` (`PacoteResumo`), desde a 0.4.1 `src/modules/demandas/arquivamento.ts` e `mudarStatusPorArquivamento` (`src/modules/demandas/transicoes.ts`), `src/modules/historico/registrar.ts`, `src/modules/versoes.ts`, `drizzle/0003_rls_privilegios_dominio.sql` |
@@ -156,7 +156,13 @@ Conferências, nesta ordem, dentro de uma transação:
 5. outro DEC da demanda já aprovado **não** recusa a aprovação, desde a 0.1.13 (A-02 revista pela opção (b) do E5 do
    0013, decidida por Fabiano em 04/11). A aprovação completa deste DEC substitui o aprovado anterior, com a regra de
    nível do S-01 ([Substituição do DEC aprovado](#substituição-do-dec-aprovado)). Até a 0.1.12, a resposta era 409
-   "outro pacote desta demanda já está aprovado." (A-02 da 08); a mensagem saiu do código;
+   "outro pacote desta demanda já está aprovado." (A-02 da 08); a mensagem saiu do código.
+
+   Desde a 0.4.2 (ORQ-05), aqui, depois do passo 4 e antes do 6, só para `aprovada`: demanda de integração que nenhuma
+   pessoa confirmou (`aguardaConfirmacao`, lida sob a trava) → 409 "a demanda veio de uma integração e ainda não foi
+   confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote." (`MENSAGENS_DECISAO.aguardaConfirmacao`).
+   Vale para a única aprovação e para a primeira de duas (RF-14), e nada é gravado. `devolvida` e `arquivada` não passam
+   por ela ([cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030));
 6. aprovar DEC desatualizado → 409;
 7. o DEC cita rascunho de agente e `revisouRascunhosDeAgente` não é `true` → 400 no campo;
 8. `devolvida`: grava a decisão, e a demanda vai a `em_analise` pelo ator `sistema` (transição `decisao_devolvida`).

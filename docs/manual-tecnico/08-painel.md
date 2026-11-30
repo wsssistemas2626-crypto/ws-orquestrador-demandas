@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 14/11/2026 (0.4.1: três avisos da vigência, dica do Arquivar pelo destino e alerta de chegada pelo status gravado na T11; textos revistos do DEC substituído, da linha 6 e do 409 do S-01; etapa 4 e linha 6 da Próxima ação com o DEC mais novo arquivado na T05; e2e `vigencia.spec.ts`; R-08-1 e textos fechados nas pendências); 13/11/2026 (0.4.0: selo de fase na T03; seção "Andamento da construção", linha 15 da Próxima ação, textos do `andamento_registrado` e texto novo da dica de Aprovada na T05); 12/11/2026 (0.3.1: o estado da seção "Confirmação do Awave" só aceita a confirmação de pessoa, na T05); 12/11/2026 (0.3.0: origem e filtro "Origem" na T03; origem, selo "Aguardando confirmação", seção "Confirmação do Awave" e linha 14 da Próxima ação na T05; "Recebido pelo /construir em …" e texto novo da seção do pedido na T11; rótulos do histórico); 11/11/2026 (0.2.0: novo visual, com identidade, casca e gaveta, fila com contadores, T05 com barra de etapas e "Próxima ação", T11 por três botões e no celular, telas públicas, o que não mudou, testes nas duas larguras, capturas e pendências novas); 10/11/2026 (0.1.13: selo e aviso do DEC substituído na T11 e na T05, e2e da substituição e textos novos nas pendências); 04/11/2026 (0.1.12: caixa de confirmação da T11, e2e do pedido e textos novos nas pendências); 04/11/2026 (0.1.11: aviso e dica com os limites da troca do nome, nas pendências); 04/11/2026 (0.1.10: dica do nome e aviso de minimização, nas pendências); 03/11/2026 (0.1.6: textos de 409 em status final e tela de erro, nas pendências) |
+| Atualizado em | 30/11/2026 (0.4.2: aviso de falha no "Sair", barra e Próxima ação indisponíveis na T05, e2e do Sair, R-02 resolvida e pendências novas); 14/11/2026 (0.4.1: três avisos da vigência, dica do Arquivar pelo destino e alerta de chegada pelo status gravado na T11; textos revistos do DEC substituído, da linha 6 e do 409 do S-01; etapa 4 e linha 6 da Próxima ação com o DEC mais novo arquivado na T05; e2e `vigencia.spec.ts`; R-08-1 e textos fechados nas pendências); 13/11/2026 (0.4.0: selo de fase na T03; seção "Andamento da construção", linha 15 da Próxima ação, textos do `andamento_registrado` e texto novo da dica de Aprovada na T05); 12/11/2026 (0.3.1: o estado da seção "Confirmação do Awave" só aceita a confirmação de pessoa, na T05); 12/11/2026 (0.3.0: origem e filtro "Origem" na T03; origem, selo "Aguardando confirmação", seção "Confirmação do Awave" e linha 14 da Próxima ação na T05; "Recebido pelo /construir em …" e texto novo da seção do pedido na T11; rótulos do histórico); 11/11/2026 (0.2.0: novo visual, com identidade, casca e gaveta, fila com contadores, T05 com barra de etapas e "Próxima ação", T11 por três botões e no celular, telas públicas, o que não mudou, testes nas duas larguras, capturas e pendências novas); 10/11/2026 (0.1.13: selo e aviso do DEC substituído na T11 e na T05, e2e da substituição e textos novos nas pendências); 04/11/2026 (0.1.12: caixa de confirmação da T11, e2e do pedido e textos novos nas pendências); 04/11/2026 (0.1.11: aviso e dica com os limites da troca do nome, nas pendências); 04/11/2026 (0.1.10: dica do nome e aviso de minimização, nas pendências); 03/11/2026 (0.1.6: textos de 409 em status final e tela de erro, nas pendências) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-26; RNF-11, RNF-16; RF-01 a RF-17 do pedido `DEC-DEM-20261110-0015-v1` (0.2.0); RF-06, RF-10, RF-11 e RF-15 do pedido `DEC-DEM-20261111-0016-v1` (0.3.0); RF-07 a RF-09 do pedido `DEC-DEM-20261111-0017-v1` (0.4.0); RF-03, RF-05 e RF-06 do pedido `DEC-DEM-20261111-0018-v1` (0.4.1) |
 | Fontes no código | `src/app/entrar/`, `src/app/configurar-2fa/`, `src/app/(painel)/`, `src/app/globals.css`, `src/app/fontes.ts`, `src/components/` (inclusive `casca/` e `marca/`; desde a 0.4.0, `dados-do-andamento.ts`), `src/proxy.ts`, `e2e/` |
@@ -125,7 +125,13 @@ Em toda largura, há um só banner e um só `nav "Principal"` na árvore de aces
 de tela, e não na primeira carga (`casca/FocoNaTrocaDeTela.tsx`).
 
 **A casca não decide acesso.** Nome e papel chegam por prop do layout do servidor, e quem decide é a página (C-04).
-"Sair" (`casca/BotaoSair.tsx`) é a mesma função da 0.1.13: `POST` com `Origin`, nunca link GET.
+"Sair" (`casca/BotaoSair.tsx`) encerra a sessão por `POST` com `Origin`, como na 0.1.13, nunca por link GET.
+
+Desde a 0.4.2 (ORQ-06), a tela só vai a `/entrar` quando o sair dá certo (`tentarSair`, `casca/sair.ts`). Com erro
+devolvido (429, 5xx), falha de rede ou resposta fora do formato, ela fica onde está, mostra o alerta (`role="alert"`)
+"Não foi possível sair. Sua sessão pode continuar aberta neste navegador. Tente de novo.", e o botão vira "Tentar sair
+de novo", com o foco. O limite próprio da rota está no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa). Os
+limites conhecidos do aviso estão em [Pendências](#pendências-de-interface-conhecidas).
 
 ## Fila, T03 (RF-05 a RF-07)
 
@@ -289,8 +295,14 @@ barra mostra a etapa 4 feita e, sem pedido gerado do vigente, a 5 como atual: é
 - Link só sai com id que casa o formato de hoje. Com id fora do formato, o cartão fica sem link.
 - Para a barra e o cartão, a página lê o DEC mais novo por `obterPacoteDecisao`, depois de
   `autorizar(pessoa, 'ler_pacote_decisao')`. O id vem da demanda, nunca da URL.
-- Se o DEC ou a ESP lidos não forem os mais novos da demanda, as funções lançam erro, e a T05 mostra a tela de erro. O
-  mesmo vale para DEC aprovado sem opção registrada (R-02, nas pendências).
+- Se o DEC ou a ESP lidos não forem os mais novos da demanda, se o vigente lido não for o da demanda ou se um DEC
+  aprovado não tiver opção registrada, as funções lançam `DadoIncoerenteNasEtapas`. Desde a 0.4.2 (ORQ-19), a página as
+  chama por dentro de `etapasOuIndisponivel` e abre assim mesmo: a barra mostra "Etapas indisponíveis: os dados desta
+  demanda estão incoerentes.", e o cartão mostra "Próxima ação indisponível." e "Os dados desta demanda estão
+  incoerentes. O restante da página continua valendo. Avise o responsável técnico.", sem etapa, estado, id nem link
+  (`TEXTOS_ETAPAS_INDISPONIVEIS`). O log é `painel_etapas_incoerentes`, com a rota e, em `codigoErro`, o motivo
+  (`esp_mais_nova`, `dec_mais_novo`, `dec_vigente` ou `dec_sem_opcao`), sem o id da demanda. Outro erro continua indo à
+  tela de erro.
 
 **Demanda do Awave** (desde a 0.3.0, RF-06 e RF-10 do pedido 0016; regra do servidor no
 [cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030)):
@@ -319,6 +331,9 @@ barra mostra a etapa 4 feita e, sem pedido gerado do vigente, a 5 como atual: é
   Não há diálogo de confirmação (P-01): a consequência está escrita acima do botão. O botão chama a Server Action
   `confirmarDemandaNoPainel`; quem decide se pode é o servidor.
 - **Próxima ação:** linha 14 (acima).
+- Desde a 0.4.2 (ORQ-05), até a confirmação, aprovar o pacote na T11 e gerar o Pedido de Construção recebem 409, com a
+  mensagem depois de "Não foi possível concluir: " ([cap. 04](04-versoes-e-decisao.md#rf-13-decisão),
+  [cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)).
 - A partir de 1200 px, a coluna principal passa de 5 para 6 linhas na grade. A barra de etapas não muda.
 
 **Andamento da construção** (desde a 0.4.0, RF-09 do pedido 0017; `SecaoAndamento.tsx`; regras em `secaoDoAndamento`
@@ -583,6 +598,10 @@ vigente), com o axe sem violação em 1280 × 720 e em 390 × 844. O axe da T05 
 passou a rodar nas duas larguras. Os dados são as quatro demandas "Vigência: …" e "Arquivar sem pacote aprovado em
 vigor" do seed fictício. O e2e grava em duas delas: para repetir o roteiro manual ou o UAT, refaça o seed antes.
 
+**Desde a 0.4.2** (ORQ-06): o `e2e/casca-sair-falha.spec.ts` confere o "Sair" com 429, 500 e rede fora, pelo menu
+lateral e pela gaveta: o aviso, o foco no botão, a sessão ainda válida, o axe sem violação e, sem a falha, a saída. O
+estado "indisponível" da T05 não tem e2e.
+
 ## Capturas de tela
 
 As nove capturas ficam em `docs/manual-tecnico/capturas/`, com tela e largura no nome. Todas usam só o seed fictício,
@@ -665,11 +684,22 @@ testes exibe o formato americano no campo nativo de data (QF-0015-03). No Chrome
 
 ## Pendências de interface conhecidas
 
+Da 0.4.2 (pedido 0020):
+
+- **B-3:** se o banco falhar ao apagar a sessão, o Better Auth responde sucesso, e o aviso do "Sair" não aparece.
+- **B-4:** no celular, fechar a gaveta durante o "Saindo…" descarta o aviso de falha, porque o conteúdo dela é
+  desmontado.
+- Na segunda falha seguida do "Sair", o aviso continua com o mesmo texto, e o leitor de tela pode não anunciá-lo de
+  novo (por leitura, sem teste).
+- O estado "indisponível" da T05 não tem e2e nem medida de contraste; a cobertura é a dos testes de página.
+- Os textos novos (os dois 409 da confirmação, o aviso do "Sair" e os de indisponível) esperam a revisão da
+  `ux-ui-design`.
+
 Da 0.4.1 (pedido 0018):
 
 - **R-08-1 (pendência conhecida, não defeito):** com o DEC mais novo arquivado, o vigente desatualizado e a demanda em
   Em análise, a barra marca a etapa 4 como feita ("Aprovada, opção X" do vigente) e a etapa 5 como atual, mas a Próxima
-  ação diz "Montar o pacote de decisão." (`dados-das-etapas.ts:144` e `:246`). O servidor continua recusando o pedido
+  ação diz "Montar o pacote de decisão." (`dados-das-etapas.ts:193` e `:295`). O servidor continua recusando o pedido
   do vigente com o 409 de desatualizado, então o efeito fica só na leitura da tela. É o que a decisão 7.2, itens 3 e 4,
   manda, e o `detalhe-vigente-banco-qa.test.ts:172` trava esse comportamento. Se confundir, a etapa 4 pode deixar de
   marcar como feito o vigente desatualizado: isso é mudança de decisão de produto, para Fabiano e a `ux-ui-design`.
@@ -691,8 +721,8 @@ Da 0.2.0 (pedido 0015):
   testes.
 - **R-01 da revisão:** "DEC feita" na fila (qualquer versão) e "Decisão" feita na T05 (só aprovada) têm sentidos
   diferentes. Segue o RF-06 aprovado. A proposta é trocar o texto ou a regra, por decisão de Fabiano.
-- **R-02 da revisão:** dado inconsistente (DEC aprovado sem opção) derruba a T05 inteira, e não só a barra e a Próxima
-  ação (`dados-das-etapas.ts:62`).
+- **R-02 da revisão (resolvida na 0.4.2):** dado inconsistente (DEC aprovado sem opção) derrubava a T05 inteira. Agora
+  só a barra e a Próxima ação ficam indisponíveis ([Demanda, T05](#demanda-t05-rf-08-a-rf-10)).
 - **R-03 da revisão:** com o gesto de voltar do celular, a gaveta fica aberta e a página não rola
   (`GavetaMenu.tsx:112`).
 - **Sem JavaScript:** os contadores não filtram (EX-06 da `07-qa-funcional.md`), e o formulário deles perde o `limit`

@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 0.4.1 |
-| Atualizado em | 14/11/2026 (`documentacao-tecnica`, pedido 0018: o token `construir` passou a ler a situação do pedido, com a ação `ler_situacao_pedido`, sem mudar a emissão; o que essa leitura acrescenta a um vazamento); 13/11/2026 (`documentacao-tecnica`, pedido 0017: o token `construir` passou a escrever o andamento, com a ação `registrar_andamento`, sem mudar a emissão; onde o envio do andamento lê o token; suspeita de vazamento pede revogação imediata; como achar o que um prefixo gravou); 12/11/2026 (`documentacao-tecnica`, pedido 0019: a limitação da 0.3.0 saiu; os tokens de produção se emitem com a 0.3.1 no ar); 12/11/2026 (`documentacao-tecnica`, pedido 0016: primeira versão) |
+| Versão | 0.4.2 |
+| Atualizado em | 30/11/2026 (`documentacao-tecnica`, pedido 0020: situação em produção; revogação na forma `--prefixo=<prefixo>`); 14/11/2026 (`documentacao-tecnica`, pedido 0018: o token `construir` passou a ler a situação do pedido, com a ação `ler_situacao_pedido`, sem mudar a emissão; o que essa leitura acrescenta a um vazamento); 13/11/2026 (`documentacao-tecnica`, pedido 0017: o token `construir` passou a escrever o andamento, com a ação `registrar_andamento`, sem mudar a emissão; onde o envio do andamento lê o token; suspeita de vazamento pede revogação imediata; como achar o que um prefixo gravou); 12/11/2026 (`documentacao-tecnica`, pedido 0019: a limitação da 0.3.0 saiu; os tokens de produção se emitem com a 0.3.1 no ar); 12/11/2026 (`documentacao-tecnica`, pedido 0016: primeira versão) |
 | Dono | `documentacao-tecnica` (operação: `devops-sre`; sistema: Fabiano) |
 | Quem executa | Fabiano. Emitir, trocar e revogar token de produção é ação dele, no console do serviço `app` do Easypanel |
-| Situação | vigente, ainda não executado em produção. A primeira execução é a UAT da 0.3.0 (UAT-03, UAT-09, UAT-10 e UAT-12 de `docs/construcao/DEC-DEM-20261111-0016-v1/07-qa-funcional.md`, seção 7), que também testa este texto |
+| Situação | vigente. O token `construir` de produção foi emitido em 16/11/2026. Não há registro, nesta atualização, sobre o token `awave` nem sobre troca ou revogação em produção, e a produção não foi conferida |
 | Fontes no código | `scripts/criar-token-servico.ts`, `scripts/revogar-token-servico.ts`, `src/modules/acesso/tokens-servico.ts`, `src/modules/acesso/matriz.ts`, `src/db/schema/acesso.ts`, `src/db/schema/andamento.ts`; do lado do `/construir`, `ferramentas/construir/buscar-pedidos.mjs` e, desde a 0.4.0, `ferramentas/construir/enviar-andamento.mjs` da estruturaAutonoma |
 
 Desde a 0.3.0, duas integrações internas entram na API com um token próprio, fora dos agentes de IA
@@ -202,8 +202,12 @@ parada nesse intervalo, mas o token vazado deixa de valer na hora.
 1. No console do serviço `app`:
 
    ```bash
-   pnpm tsx scripts/revogar-token-servico.ts --prefixo <prefixo>
+   pnpm tsx scripts/revogar-token-servico.ts --prefixo=<prefixo>
    ```
+
+   Use sempre o sinal `=`, sem espaço. Na forma `--prefixo <prefixo>`, o script recusa o prefixo que começa por `--`
+   com "Falta o valor de --prefixo." e não revoga nada (defeito de `scripts/lib/argumentos.ts`, aberto para pedido
+   futuro).
 
 2. Leia a saída:
    - código 0 e "Token de prefixo <prefixo> revogado. Ele deixa de valer agora.": revogado;
