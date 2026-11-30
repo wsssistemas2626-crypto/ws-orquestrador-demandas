@@ -16,13 +16,16 @@ export class PrazoDaTransacaoEsgotado extends Error {
   }
 }
 
-// O piso: os tempos-limite que quem abre a transação já pôs nela (o SET LOCAL de limitarTempo). O prazo só os baixa.
+// O piso: os tempos-limite da transação, em milissegundos inteiros. O prazo só os baixa.
 export type PisoDeTempo = { statementMs: number; lockMs: number };
 // `prazoMs` (M-3 da 0019): só a integração usa (executarComOrcamento). Sem ele, nada muda. `agora` é o relógio
-// monotônico, injetável para o teste. `abertura` (A-2 da 04-revisao): as instruções que põem o piso (o SET LOCAL de
-// limitarTempo), rodadas direto na conexão logo depois do BEGIN; com prazo, o restante é aplicado depois delas, para o
-// piso nunca passar por cima dele.
-export type OpcoesDaTransacao = { prazoMs?: number; piso?: PisoDeTempo; agora?: () => number; abertura?: (tx: Db) => Promise<void> };
+// monotônico, injetável para o teste. `piso`: os tempos-limite que quem chama diz já estarem em vigor (nada é gravado
+// por ele).
+// `abertura` (A-2 da 04-revisao; 0.4.2, ORQ-11 do DEC-DEM-20261130-0020-v1): tipo fechado, o piso que o próprio
+// comTransacao grava logo depois do BEGIN, direto na conexão, numa instrução só (aplicarAbertura). Não é mais função:
+// nenhuma instrução de quem chama roda fora do controle do prazo. Com prazo, o que entra é o mínimo entre o piso e o
+// restante, e prazo vencido não deixa nem a abertura rodar.
+export type OpcoesDaTransacao = { prazoMs?: number; piso?: PisoDeTempo; agora?: () => number; abertura?: PisoDeTempo };
 
 type Prazo = { fim: number; agora: () => number; aplicado: PisoDeTempo; encurtado: boolean };
 
@@ -71,20 +74,48 @@ async function conectarNoPrazo(pool: pg.Pool, p: Prazo): Promise<pg.PoolClient> 
   }
 }
 
-// Prazo vencido lança; restante abaixo do que está em vigor baixa statement_timeout e lock_timeout para ele, só nesta
-// transação (set_config local), com os valores por parâmetro (G3.6). Direto na conexão, fora do Proxy.
+// A única instrução de tempo-limite do projeto: só nesta transação (set_config local), com os valores por parâmetro,
+// nunca interpolados (G3.6). Direto na conexão, fora do Proxy.
+const GRAVAR_TEMPOS_LIMITE = "select set_config('statement_timeout', $1, true), set_config('lock_timeout', $2, true)";
+
+async function gravarTemposLimite(cliente: pg.PoolClient, t: PisoDeTempo): Promise<void> {
+  await cliente.query(GRAVAR_TEMPOS_LIMITE, [String(t.statementMs), String(t.lockMs)]);
+}
+
+// Prazo vencido lança; restante abaixo do que está em vigor baixa statement_timeout e lock_timeout para ele.
 async function baixarAteORestante(cliente: pg.PoolClient, p: Prazo): Promise<void> {
   const ms = Math.floor(restante(p));
   if (ms <= 0) throw new PrazoDaTransacaoEsgotado();
   if (ms < p.aplicado.statementMs || ms < p.aplicado.lockMs) {
     const novo = { statementMs: Math.min(ms, p.aplicado.statementMs), lockMs: Math.min(ms, p.aplicado.lockMs) };
-    await cliente.query("select set_config('statement_timeout', $1, true), set_config('lock_timeout', $2, true)", [
-      String(novo.statementMs),
-      String(novo.lockMs),
-    ]);
+    await gravarTemposLimite(cliente, novo);
     p.aplicado = novo;
     p.encurtado = true;
   }
+}
+
+// 0.4.2 (ORQ-11): o piso da abertura é dado de quem chama, conferido antes de abrir a transação. Milissegundos inteiros
+// e positivos; função, texto, zero (que no Postgres desliga o tempo-limite), fração, NaN e infinito são erro de programa.
+const ehMs = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
+
+function conferirAbertura(abertura: unknown): PisoDeTempo | null {
+  if (abertura === undefined) return null;
+  const a = abertura as Partial<PisoDeTempo> | null;
+  if (a === null || typeof a !== 'object' || !ehMs(a.statementMs) || !ehMs(a.lockMs)) throw new Error('abertura da transação fora do formato');
+  return { statementMs: a.statementMs, lockMs: a.lockMs };
+}
+
+// 0.4.2 (ORQ-11): a abertura, sob o controle do prazo e numa ida só ao banco. Sem prazo, grava o piso. Com prazo: vencido,
+// lança antes de gravar; senão grava o mínimo entre o piso e o restante (o piso nunca passa por cima do prazo, A-2 da
+// 04-revisao) e deixa o prazo sabendo o que está em vigor, para as instruções seguintes só baixarem dali.
+async function aplicarAbertura(cliente: pg.PoolClient, piso: PisoDeTempo, p: Prazo | null): Promise<void> {
+  if (!p) return gravarTemposLimite(cliente, piso);
+  const ms = Math.floor(restante(p));
+  if (ms <= 0) throw new PrazoDaTransacaoEsgotado();
+  const novo = { statementMs: Math.min(ms, piso.statementMs), lockMs: Math.min(ms, piso.lockMs) };
+  await gravarTemposLimite(cliente, novo);
+  p.aplicado = novo;
+  if (novo.statementMs < piso.statementMs || novo.lockMs < piso.lockMs) p.encurtado = true;
 }
 
 // Antes de cada instrução de quem chama: baixarAteORestante, e só então a instrução.
@@ -103,7 +134,9 @@ function comPrazo(cliente: pg.PoolClient, p: Prazo): pg.PoolClient {
 }
 
 export async function comTransacao<T>(pool: pg.Pool, fn: (t: Transacao) => Promise<T>, op: OpcoesDaTransacao = {}): Promise<T> {
-  if (op.prazoMs === undefined) return naConexao(await pool.connect(), fn, null, op.abertura);
+  // Antes de pedir a conexão: abertura fora do formato não abre transação nenhuma.
+  const abertura = conferirAbertura(op.abertura);
+  if (op.prazoMs === undefined) return naConexao(await pool.connect(), fn, null, abertura);
   const agora = op.agora ?? (() => performance.now());
   const p: Prazo = {
     fim: agora() + op.prazoMs,
@@ -111,10 +144,10 @@ export async function comTransacao<T>(pool: pg.Pool, fn: (t: Transacao) => Promi
     aplicado: op.piso ?? { statementMs: Number.POSITIVE_INFINITY, lockMs: Number.POSITIVE_INFINITY },
     encurtado: false,
   };
-  return naConexao(await conectarNoPrazo(pool, p), fn, p, op.abertura);
+  return naConexao(await conectarNoPrazo(pool, p), fn, p, abertura);
 }
 
-async function naConexao<T>(cliente: pg.PoolClient, fn: (t: Transacao) => Promise<T>, p: Prazo | null, abertura?: (tx: Db) => Promise<void>): Promise<T> {
+async function naConexao<T>(cliente: pg.PoolClient, fn: (t: Transacao) => Promise<T>, p: Prazo | null, abertura: PisoDeTempo | null): Promise<T> {
   // Emprestada, a conexão fica sem o ouvinte de erro do pool. Se o banco a derrubar no meio da transação, o 'error'
   // do cliente sem ouvinte derrubaria o processo; aqui ele só marca a conexão para descarte.
   let conexaoPerdida: Error | undefined;
@@ -127,10 +160,10 @@ async function naConexao<T>(cliente: pg.PoolClient, fn: (t: Transacao) => Promis
   const daTransacao = p ? comPrazo(cliente, p) : cliente;
   try {
     await cliente.query('begin');
-    // A-2 da 04-revisao: o piso entra primeiro, direto na conexão; com prazo, o restante vem logo depois, por cima dele
-    // (a espera pela conexão já pode ter gasto quase tudo). Assim nenhum SET do piso passa pelo Proxy depois do prazo.
-    if (abertura) await abertura(criarDb(cliente));
-    if (p) await baixarAteORestante(cliente, p);
+    // A-2 da 04-revisao e ORQ-11 da 0.4.2: com abertura, o piso e o restante entram juntos, numa instrução só (a espera
+    // pela conexão já pode ter gasto quase todo o prazo). Sem abertura, só o restante, quando há prazo.
+    if (abertura) await aplicarAbertura(cliente, abertura, p);
+    else if (p) await baixarAteORestante(cliente, p);
     const r = await fn({
       tx: criarDb(daTransacao),
       executor: { executeSql: (texto, valores) => daTransacao.query(texto, valores) },

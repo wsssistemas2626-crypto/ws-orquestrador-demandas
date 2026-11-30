@@ -65,7 +65,7 @@ jobs:
       - run: pnpm test:e2e
 
   dependencias:
-    name: pnpm audit (alta e crítica bloqueiam)
+    name: pnpm audit, com devDependencies (alta e crítica bloqueiam)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -77,8 +77,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
       - run: corepack enable
-      # O audit lê o lockfile (com o override do zod do pnpm-workspace.yaml); não precisa instalar.
-      - run: pnpm audit --prod --audit-level high
+      # O audit lê o lockfile (com o override do zod do pnpm-workspace.yaml); não precisa instalar. Sem --prod: a imagem
+      # final leva também as devDependencies (o worker e as migrations rodam por tsx).
+      - run: pnpm audit --audit-level high
 
   segredos:
     name: gitleaks no histórico

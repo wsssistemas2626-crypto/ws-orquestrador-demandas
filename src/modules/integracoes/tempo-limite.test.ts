@@ -1,9 +1,9 @@
 // ADR-28 e IN-14 (T04): o servidor desiste antes do cliente (Awave 10 s, /construir 15 s) e nada fica gravado. Só a
 // integração recebe o SET LOCAL, e só na transação que o serviço abre. Postgres real, papel do app, relógio fixo.
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { criarPool, type Db } from '../../db';
 import { comTransacao } from '../../db/transacao';
 import { ErroDominio, mapearErro } from '../../lib/erros';
@@ -12,7 +12,7 @@ import { novoBanco, type BancoDeTeste } from '../../../test/banco';
 import { atorDeIntegracao } from '../../../test/integracoes';
 import type { Ator } from '../acesso/ator';
 import { registrarEvento } from '../historico/registrar';
-import { executarComOrcamento, limitarTempo, MENSAGEM_INDISPONIVEL, traduzirTempoEsgotado } from './tempo-limite';
+import { executarComOrcamento, MENSAGEM_INDISPONIVEL, PISO_MS, pisoDe, traduzirTempoEsgotado } from './tempo-limite';
 
 let b: BancoDeTeste;
 const relogio = relogioFixo('2026-11-11T12:00:00Z');
@@ -98,10 +98,35 @@ describe('ADR-28: o orçamento de tempo só vale para integração', () => {
     expect(await contarEventos('DEM-20261111-0801')).toBe(1);
   });
 
-  it('tipo de ator desconhecido, montado à mão, lança antes de qualquer SET', async () => {
-    await expect(
-      comTransacao(b.poolApp, (t) => limitarTempo(t.tx, { tipo: 'robo' } as unknown as Ator, 'padrao')),
-    ).rejects.toThrow(/ator desconhecido/);
+  // 0.4.2 (ORQ-11): o `switch` por tipo de ator saiu de limitarTempo (que mandava os SET LOCAL) e ficou em pisoDe, que só
+  // escolhe o piso. A afirmação é a mesma, e agora mais cedo: nem a transação é aberta.
+  it('tipo de ator desconhecido, montado à mão, lança antes de qualquer SET (e de qualquer transação)', async () => {
+    const robo = { tipo: 'robo' } as unknown as Ator;
+    expect(() => pisoDe(robo, 'padrao')).toThrow(/ator desconhecido/);
+    expect(() => pisoDe(robo, 'entrega')).toThrow(/ator desconhecido/);
+    let rodou = false;
+    const conectar = vi.spyOn(b.poolApp, 'connect');
+    try {
+      await expect(
+        executarComOrcamento(b.poolApp, robo, 'padrao', undefined, async () => {
+          rodou = true;
+        }),
+      ).rejects.toThrow(/ator desconhecido/);
+      expect(conectar).not.toHaveBeenCalled();
+    } finally {
+      conectar.mockRestore();
+    }
+    expect(rodou).toBe(false);
+  });
+
+  it('pisoDe: o piso do orçamento para a integração (5 s ou 10 s, e 2 s de trava); pessoa, agente e sistema sem piso', () => {
+    for (const integracao of ['awave', 'construir'] as const) {
+      expect(pisoDe(atorDeIntegracao(integracao), 'padrao')).toEqual({ statementMs: 5_000, lockMs: 2_000 });
+      expect(pisoDe(atorDeIntegracao(integracao), 'entrega')).toEqual({ statementMs: 10_000, lockMs: 2_000 });
+    }
+    for (const ator of [pessoa, agente, sistema]) for (const orcamento of ['padrao', 'entrega'] as const) expect(pisoDe(ator, orcamento), ator.tipo).toBeNull();
+    expect(PISO_MS).toEqual({ padrao: { statementMs: 5_000, lockMs: 2_000 }, entrega: { statementMs: 10_000, lockMs: 2_000 } });
+    expect(Object.isFrozen(PISO_MS) && Object.isFrozen(PISO_MS.padrao) && Object.isFrozen(PISO_MS.entrega)).toBe(true);
   });
 });
 
@@ -184,12 +209,38 @@ describe('estático', () => {
   const fonte = readFileSync(fileURLToPath(new URL('./tempo-limite.ts', import.meta.url)), 'utf8');
 
   // O SQL cru já é barrado em todo src/ por test/estatico/sql-raw.test.ts e varreduras-qa.test.ts (C-17).
-  it('os SET LOCAL são literais constantes', () => {
-    expect(fonte).toMatch(/sql`set local lock_timeout = '2s'`/);
-    expect(fonte).toMatch(/sql`set local statement_timeout = '5s'`/);
-    expect(fonte).toMatch(/sql`set local statement_timeout = '10s'`/);
-    // Nenhum valor interpolado num SET.
+  // 0.4.2 (ORQ-11): a regra G3.6 é a mesma (nenhum valor interpolado numa instrução de tempo-limite). Antes, ela era
+  // provada pelos três SET LOCAL literais deste arquivo. Eles saíram: tempo-limite.ts não manda mais instrução nenhuma ao
+  // banco, e a única instrução de tempo-limite do projeto é o set_config de transacao.ts, com os valores por parâmetro.
+  // Os valores em vigor (2 s; 5 s e 10 s) seguem provados acima, no banco, e em prazo-total-0019.test.ts.
+  it('G3.6: nenhuma instrução de tempo-limite aqui; a única do projeto é o set_config parametrizado de transacao.ts', () => {
+    const semComentario = (f: string) => f.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const codigo = semComentario(fonte);
+    // Nenhum SQL neste módulo: nem `sql`, nem SET, nem set_config, nem acesso direto à conexão.
+    expect(codigo).not.toMatch(/\bsql\b|drizzle-orm/);
+    expect(codigo).not.toMatch(/\bset\s+(local\s+)?(statement_timeout|lock_timeout)\b|set_config/i);
+    expect(codigo).not.toMatch(/\.execute\(|\.query\(/);
+    // Nenhum valor interpolado num SET (a regra de antes, mantida).
     expect(fonte).not.toMatch(/sql`set [^`]*\$\{/);
+    // O piso é constante congelada, de números literais.
+    expect(codigo).toMatch(/padrao: Object\.freeze\(\{ statementMs: 5_000, lockMs: 2_000 \}\)/);
+    expect(codigo).toMatch(/entrega: Object\.freeze\(\{ statementMs: 10_000, lockMs: 2_000 \}\)/);
+
+    const transacao = semComentario(readFileSync(fileURLToPath(new URL('../../db/transacao.ts', import.meta.url)), 'utf8'));
+    // Em transacao.ts: um texto só de set_config, com $1 e $2, sem SET LOCAL e sem interpolação.
+    expect(transacao.match(/set_config\(/g)).toHaveLength(2);
+    expect(transacao).toContain("\"select set_config('statement_timeout', $1, true), set_config('lock_timeout', $2, true)\"");
+    expect(transacao).not.toMatch(/set_config\([^)]*\$\{/);
+    expect(transacao).not.toMatch(/\bset\s+local\b/i);
+    expect(transacao).not.toMatch(/`[^`]*(statement_timeout|lock_timeout)[^`]*\$\{/);
+  });
+
+  it('G3.6: em todo src/, fora de teste, nenhum SET de statement_timeout ou lock_timeout com valor interpolado', () => {
+    const raiz = fileURLToPath(new URL('../../../', import.meta.url));
+    const comInterpolacao = globSync('src/**/*.{ts,tsx}', { cwd: raiz })
+      .filter((a) => !/\.test\.tsx?$/.test(a))
+      .filter((a) => /`[^`]*\b(statement_timeout|lock_timeout)\b[^`]*\$\{|`[^`]*\$\{[^`]*\b(statement_timeout|lock_timeout)\b/.test(readFileSync(`${raiz}${a}`, 'utf8')));
+    expect(comInterpolacao).toEqual([]);
   });
 
   it('nenhuma linha de log nova (IN-14)', () => {

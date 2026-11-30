@@ -633,13 +633,50 @@ describe('M-a e B-1 do 0011 (04-regressao do 0012): sem perda em relação à 0.
 describe('M-a do 0011 (03-correcao do 0012, 2ª volta): cadeia de e-mails colados em minimizar', () => {
   const E = MARCADORES['e-mail'];
 
-  it.each(['+', '_', '-', '%'])('20 mil e-mails colados por %j viram 20 mil marcadores, em menos de 200 ms', (sep) => {
-    const t = `ana@exemplo.test${sep}`.repeat(20_000);
-    const inicio = performance.now();
-    const s = minimizar(t);
-    const ms = performance.now() - inicio;
-    expect(s).toBe(E.repeat(20_000) + sep);
-    expect(ms).toBeLessThan(200);
+  // 0.4.2 (ORQ-09 do DEC-DEM-20261130-0020-v1): a prova de que o detector é linear deixou de ser um limite absoluto
+  // (200 ms), que media a máquina e já falhou na suíte inteira com o código certo. Agora é a razão entre o tempo de duas
+  // entradas, uma 4 vezes maior que a outra: perto de 4 no linear, perto de 16 no quadrático (o defeito do 0012), em
+  // qualquer máquina. De cada tamanho vale a menor de 5 medidas, depois de uma rodada de aquecimento com cada entrada. O
+  // limite de 10 fica entre os dois. O relógio da medida é injetável: o controle abaixo usa um contador de passos, sem
+  // relógio nenhum, e prova que a mesma conta aprova o linear e reprova o quadrático.
+  type Relogio = () => number;
+  const menorTempo = (f: (t: string) => unknown, entrada: string, agora: Relogio, medidas = 5): number => {
+    let menor = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < medidas; i++) {
+      const inicio = agora();
+      f(entrada);
+      menor = Math.min(menor, agora() - inicio);
+    }
+    return menor;
+  };
+  const razaoDeTempo = (f: (t: string) => unknown, pequena: string, grande: string, agora: Relogio = () => performance.now()): number => {
+    f(pequena);
+    f(grande);
+    return menorTempo(f, grande, agora) / menorTempo(f, pequena, agora);
+  };
+  const LIMITE_DA_RAZAO = 10;
+  const colados = (sep: string, n: number) => `ana@exemplo.test${sep}`.repeat(n);
+
+  it.each(['+', '_', '-', '%'])('20 mil e-mails colados por %j viram 20 mil marcadores, e o tempo cresce linear (4 vezes a entrada, menos de 10 vezes o tempo)', (sep) => {
+    expect(minimizar(colados(sep, 20_000))).toBe(E.repeat(20_000) + sep);
+    // A entrada maior também sai inteira: a medida não é de um caminho que desistiu.
+    expect(minimizar(colados(sep, 40_000))).toBe(E.repeat(40_000) + sep);
+    expect(razaoDeTempo(minimizar, colados(sep, 10_000), colados(sep, 40_000))).toBeLessThan(LIMITE_DA_RAZAO);
+  });
+
+  it('controle da medida, sem relógio (contador de passos): o custo linear dá razão 4 e é aprovado; o quadrático dá 16 e é reprovado', () => {
+    // O "tempo" é o número de passos que a função deu: o resultado é exato e igual em toda máquina.
+    let passos = 0;
+    const agora = () => passos;
+    const linear = (t: string) => void (passos += t.length / 17);
+    // Para cada e-mail colado, relê tudo o que veio antes dele: o custo do defeito do 0012.
+    const quadratica = (t: string) => void (passos += (t.length / 17) ** 2);
+    const pequena = colados('+', 10_000);
+    const grande = colados('+', 40_000);
+    expect(razaoDeTempo(linear, pequena, grande, agora)).toBe(4);
+    expect(razaoDeTempo(linear, pequena, grande, agora)).toBeLessThan(LIMITE_DA_RAZAO);
+    expect(razaoDeTempo(quadratica, pequena, grande, agora)).toBe(16);
+    expect(razaoDeTempo(quadratica, pequena, grande, agora)).toBeGreaterThanOrEqual(LIMITE_DA_RAZAO);
   });
 
   it('e-mail colado com letra acentuada no começo do usuário seguinte vira um marcador por e-mail', () => {

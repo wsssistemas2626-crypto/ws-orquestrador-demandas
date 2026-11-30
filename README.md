@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 0.4.1 (`package.json`) |
-| Atualizado em | 14/11/2026 (0.4.1: situação do pedido para o `/construir`, D1 com o nome da criação, arquivamento com pacote em vigor, avisos da T11, C-27 e migration pelo serviço `migrar`); 13/11/2026 (0.4.0: andamento do Pedido de Construção informado pelo `/construir`); 12/11/2026 (0.3.1: correções da revisão da 0.3.0 antes dos tokens de produção; 0.3.0: integrações `awave` e `construir`) |
+| Versão | 0.4.2 (`package.json`) |
+| Atualizado em | 30/11/2026 (0.4.2: confirmação da demanda de integração na aprovação e na geração, aviso de falha no Sair, etapas "indisponível" no detalhe, prazo da transação e auditoria do CI sem `--prod`); 14/11/2026 (0.4.1: situação do pedido para o `/construir`, D1 com o nome da criação, arquivamento com pacote em vigor, avisos da T11, C-27 e migration pelo serviço `migrar`); 13/11/2026 (0.4.0: andamento do Pedido de Construção informado pelo `/construir`); 12/11/2026 (0.3.1: correções da revisão da 0.3.0 antes dos tokens de produção; 0.3.0: integrações `awave` e `construir`) |
 | Dono do sistema | Fabiano (CTO) |
 | Dono deste documento | `documentacao-tecnica` |
 | Repositório | `wsssistemas2626-crypto/ws-orquestrador-demandas` (privado) |
@@ -78,6 +78,16 @@ A 0.4.1 fecha as sobras da 0.1.13 e da revisão da 0.4.0 ([CHANGELOG](CHANGELOG.
 - a migration de produção passa a rodar pelo serviço `migrar` do Easypanel, com o terminal como alternativa
   ([docs/operacao/deploy.md, seção 2](docs/operacao/deploy.md)).
 
+A 0.4.2 é um lote de débito técnico só de código, sem migration, rota, tela nem variável de ambiente novos
+([CHANGELOG](CHANGELOG.md)):
+
+- aprovar o pacote de decisão e gerar o Pedido de Construção de uma demanda do Awave que nenhuma pessoa confirmou
+  respondem 409, sem gravar nada ([manual, cap. 04](docs/manual-tecnico/04-versoes-e-decisao.md#rf-13-decisão));
+- o "Sair" tem limite próprio e, quando falha por erro devolvido ou rede, avisa que a sessão pode continuar aberta
+  ([manual, cap. 08](docs/manual-tecnico/08-painel.md#casca-e-gaveta-rf-03-rf-04));
+- com dado incoerente nas etapas, o detalhe da demanda abre e mostra a barra e a Próxima ação como indisponíveis
+  ([manual, cap. 08](docs/manual-tecnico/08-painel.md#demanda-t05-rf-08-a-rf-10)).
+
 ## Onde está cada coisa
 
 | Assunto | Documento |
@@ -109,7 +119,7 @@ pnpm typecheck
 pnpm test
 pnpm exec playwright install chromium
 pnpm test:e2e
-pnpm audit --prod --audit-level high
+pnpm audit --audit-level high
 ```
 
 - `pnpm test` roda o Vitest com Postgres real (Testcontainers). Nenhum teste chama o provedor de IA nem o Resend.
@@ -123,8 +133,11 @@ pnpm audit --prod --audit-level high
   precisam de banco recém-semeado são pulados com a mensagem `exige banco recém-semeado: <motivo>`; com `CI` (GitHub
   Actions e homologação do `/construir`), eles reprovam, porque ali o banco é sempre novo. A suíte inteira repetida na
   mesma hora contra o mesmo banco recebe 429 do limite de demandas por hora: espere uma hora entre as execuções.
-- `pnpm audit --prod --audit-level high` (ou `pnpm audit:prod`) tem de terminar com código 0. O `pnpm-workspace.yaml`
-  fixa o `zod` em 4.6.6 por `overrides`, inclusive o que vem pelo better-auth. Não tire essa linha sem rodar o audit.
+- `pnpm audit --audit-level high` é o portão do CI desde a 0.4.2: sem `--prod`, porque a imagem leva também as
+  `devDependencies`. Alta ou crítica bloqueia. O resultado sem `--prod` ainda não foi medido (a medida é a do job do CI
+  do PR da 0.4.2). O `pnpm audit:prod` continua no `package.json`, cobre só as dependências de produção e não é o
+  portão. O `pnpm-workspace.yaml` fixa o `zod` em 4.6.6 por `overrides`, inclusive o que vem pelo better-auth. Não tire
+  essa linha sem rodar o audit.
 - As fontes Noto Sans e Noto Sans Mono vêm de `@fontsource/noto-sans` e `@fontsource/noto-sans-mono`, que estão em
   `devDependencies`. O `next build` lê os arquivos delas em `node_modules` (`src/app/fontes.ts`). Por isso, instale
   sempre com as `devDependencies`: com `pnpm install --prod`, o build falha.
@@ -200,7 +213,7 @@ docker compose -f docker-compose.hml.yml -p hml-local down -v
 | `pnpm test` / `pnpm test:e2e` | Vitest com Testcontainers / Playwright com axe |
 | `pnpm db:generate` | `drizzle-kit generate` (migration de esquema) |
 | `pnpm db:migrate` | migrations e filas do pg-boss com `DATABASE_URL_MIGRATOR` |
-| `pnpm audit:prod` | `pnpm audit --prod --audit-level high` |
+| `pnpm audit:prod` | `pnpm audit --prod --audit-level high` (só dependências de produção; o CI roda sem `--prod`) |
 
 Scripts de operação (contas, tokens de agente e de integração, preço de modelo, seed) estão no
 [capítulo 10 do manual](docs/manual-tecnico/10-configuracao-e-scripts.md).

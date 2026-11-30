@@ -4,8 +4,11 @@
 // forma, além da cor: feita = círculo marinho com visto; atual = círculo de ação com o número e anel; por fazer = círculo
 // tracejado com o número. A atual tem aria-current="step". As etapas chegam prontas de etapasDaDemanda, que só a página
 // chama (CA-09.4): aqui só se desenha.
+//
+// 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): com `etapas` igual a 'indisponivel' (dado incoerente, decidido pela
+// página), o mesmo cartão e o mesmo nome de região, só com o texto fixo: nenhuma etapa, marca, id nem estado.
 import { Cartao } from '../../../../components/Cartao';
-import { TEXTOS_ETAPAS, type EtapaDaDemanda } from '../../../../components/dados-das-etapas';
+import { TEXTOS_ETAPAS, TEXTOS_ETAPAS_INDISPONIVEIS, type EtapaDaDemanda } from '../../../../components/dados-das-etapas';
 
 type Marca = 'feita' | 'atual' | 'por-fazer';
 
@@ -27,7 +30,15 @@ function Visto() {
   );
 }
 
-export function BarraDeEtapas({ etapas }: { etapas: readonly EtapaDaDemanda[] }) {
+export function BarraDeEtapas({ etapas }: { etapas: readonly EtapaDaDemanda[] | 'indisponivel' }) {
+  if (etapas === 'indisponivel')
+    return (
+      <Cartao>
+        <div role="group" aria-label={TEXTOS_ETAPAS.barra}>
+          <p className="text-sm text-tinta-media">{TEXTOS_ETAPAS_INDISPONIVEIS.barra}</p>
+        </div>
+      </Cartao>
+    );
   return (
     <Cartao>
       <ol aria-label={TEXTOS_ETAPAS.barra} className="flex flex-col xl:grid xl:grid-cols-5 xl:gap-4">

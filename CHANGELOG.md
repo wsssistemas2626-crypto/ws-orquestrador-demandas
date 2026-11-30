@@ -3,6 +3,55 @@
 Registro do que entra em cada versão do WS Orquestrador de Demandas e do que fica pendente. Dono:
 `documentacao-tecnica` (sistema: Fabiano).
 
+## 0.4.2 — 2026-11-30
+
+Correção do pedido `DEC-DEM-20261130-0020-v1` (cadeia curta, risco médio): lote de débito técnico só de código, com
+seis itens. Base: a `main` da 0.4.1 (`a06e5be`), em produção desde 16/11. Sem migration, rota, tela, fila, job, pacote
+nem variável de ambiente novos.
+
+Ainda não foi publicada. O merge e a publicação são de Fabiano, pela "Publicação 0.4.1 → 0.4.2" do
+`docs/operacao/deploy.md`, seção 5. Antes do merge, a consulta só leitura em produção. A volta é só trocar a imagem
+para a 0.4.1.
+
+- **Confirmação da demanda de integração (ORQ-05):** aprovar o pacote de decisão e gerar o Pedido de Construção de
+  demanda de integração ainda não confirmada por uma pessoa respondem 409, sem gravar nada. Devolver, arquivar e criar
+  ESP, RSK e pacote continuam permitidos. A entrega ao `/construir` não muda.
+- **Sair (ORQ-06):** `/sign-out` tem limite próprio, de 60 por minuto por IP (o do login segue em 10). Quando o pedido
+  de sair volta com erro (429, 5xx) ou a rede falha, o painel avisa que a sessão pode continuar aberta e oferece tentar
+  de novo.
+- **Detalhe da demanda (ORQ-19):** com dado incoerente nas etapas, a página abre; a barra e a Próxima ação mostram
+  "indisponível", e o log registra `painel_etapas_incoerentes`.
+- **Prazo da transação (ORQ-11):** a abertura virou um tipo fechado, sob o controle do prazo, e um teste estático
+  reprova instruções em paralelo em `src/modules` e `src/db`. Prazos e pisos não mudam.
+- **Testes (ORQ-09):** os testes de relógio real e o dependente de ordem citados no pedido foram refeitos.
+- **Auditoria do CI (ORQ-13):** `pnpm audit --audit-level high` passa a rodar sem `--prod`, cobrindo as
+  `devDependencies`. A medida é a do job do CI do PR.
+
+Limites conhecidos:
+
+- pedido gerado antes da 0.4.2 em demanda nunca confirmada continua sendo entregue ao `/construir` (B-1);
+- o limite próprio do sair permite mais carga por IP; a rota exige sessão e Origin (B-2);
+- se o banco falhar ao apagar a sessão, a biblioteca de autenticação responde sucesso, não há aviso, e a sessão vale
+  até expirar para quem tiver o token; já era assim (B-3);
+- no celular, fechar a gaveta durante o "Saindo…" descarta o aviso de falha (B-4);
+- o estado "indisponível" não tem teste e2e nem medida de contraste; a cobertura é a dos testes de página;
+- as 20 execuções seguidas valem só para os três arquivos de teste do ORQ-09; a suíte inteira rodou verde 3 vezes nas
+  etapas de correção e regressão, e não 20;
+- na etapa de entrega, a única execução do `pnpm test` terminou com 2 falhas (9350 de 9352), pela leitura fora do que
+  este pedido mudou. Ficam para pedido futuro, e podem se repetir no CI do PR:
+  - `src/modules/dados-pessoais/minimizar.test.ts:95`: limite de relógio real (200 ms; mediu 351 ms);
+  - `scripts/token-integracao-qa.test.ts`: o script de revogação recusa, na forma `--prefixo <valor>`, o prefixo que
+    começa por `--` (cerca de 1 em 4096 tokens). É defeito do script (`scripts/lib/argumentos.ts`): até a correção,
+    revogue com `--prefixo=<valor>`
+    ([tokens-de-integracao.md](docs/operacao/tokens-de-integracao.md), seção 5).
+
+Pendências abertas:
+
+- o resultado do job de auditoria do CI sem `--prod` ainda não foi medido. Se ficar vermelho e não houver correção por
+  versão compatível ou `override`, o `--prod` volta, e estas notas mudam;
+- a volta da 0.4.2 para a 0.4.1 não foi ensaiada;
+- antes do merge, Fabiano roda a consulta só leitura da seção 5 do `deploy.md`; ela não foi executada em banco nenhum.
+
 ## 0.4.1 — 2026-11-14
 
 Melhoria do pedido `DEC-DEM-20261111-0018-v1` (cadeia completa, risco baixo): **as sobras da 0.1.13 e da revisão final
@@ -17,8 +66,9 @@ Nenhum controle existente foi afrouxado. Não há processo, fila, job, pacote ne
 migration, a `0010`, só aditiva**: a coluna `caminhos_com_nome_na_criacao` (`text[]`, anulável, sem padrão) em
 `pacote_decisao`.
 
-Ainda não foi publicada. O merge e a publicação são de Fabiano, pela "Publicação 0.4.0 → 0.4.1" do
-`docs/operacao/deploy.md`, seção 5. É a primeira publicação com a migration pelo serviço `migrar` do Easypanel:
+Publicada em produção em 16/11/2026 (merge do PR #20, `a06e5be`), com a migration `0010` aplicada (11 no banco). O
+roteiro previsto, a "Publicação 0.4.0 → 0.4.1" do `docs/operacao/deploy.md`, seção 5, fica como registro. Era a
+primeira publicação com a migration pelo serviço `migrar` do Easypanel:
 
 1. antes do merge: criar o serviço `migrar` pelo roteiro da seção 2 e deixá-lo parado; "Auto Deploy" desligado no
    `app`, no `worker` e no `migrar`; as imagens da 0.4.0 rotuladas `:v0.4.0`; **nenhum outro merge** até o fim da

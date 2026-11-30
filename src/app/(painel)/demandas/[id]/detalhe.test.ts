@@ -6,6 +6,7 @@
 import { createElement as h, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { substituirDestinoDoLog } from '../../../../lib/log';
 import type { AtorPessoa } from '../../../../modules/acesso/ator';
 import { exigirPessoaNaPagina } from '../../../../modules/acesso/exigir-pessoa';
 import { autorizar } from '../../../../modules/acesso/matriz';
@@ -906,10 +907,86 @@ describe('page.tsx no arranjo A2: bordas (06-T11-testes)', () => {
     await expect(detalhe(ID)).rejects.toThrow('SENTINELA-ERRO do DEC');
   });
 
-  it('DEC lido incoerente com a vista da demanda (outro id) vira erro, e não uma barra com estado errado', async () => {
+  // 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): o dado incoerente deixa de derrubar a T05. A regra de antes continua
+  // ("incoerente não vira estado errado"): a barra e a Próxima ação recuam para "indisponível", o resto da página fica, e
+  // o erro vai ao log com evento fixo. Antes, estes casos esperavam a página rejeitar.
+  const comLog = async (render: () => Promise<string>) => {
+    const linhas: string[] = [];
+    substituirDestinoDoLog({ write: (l) => linhas.push(l) });
+    try {
+      return { p: await render(), linhas, registros: () => linhas.map((l) => JSON.parse(l) as Record<string, unknown>) };
+    } finally {
+      substituirDestinoDoLog(null);
+    }
+  };
+  const esperarIndisponivel = (p: string) => {
+    // A barra: o texto fixo, na região de mesmo nome, sem lista, etapa, marca, estado nem etapa atual.
+    const inicio = p.indexOf('<div role="group" aria-label="Etapas da demanda"');
+    expect(inicio).toBeGreaterThan(-1);
+    expect(p.slice(inicio, p.indexOf('</div>', inicio))).toBe(
+      '<div role="group" aria-label="Etapas da demanda"><p class="text-sm text-tinta-media">Etapas indisponíveis: os dados desta demanda estão incoerentes.</p>',
+    );
+    expect(p).not.toContain('<ol aria-label="Etapas da demanda"');
+    expect(p).not.toContain('data-marca=');
+    expect(p).not.toContain('aria-current="step"');
+    // O cartão: o título de sempre e os dois textos fixos, sem "Quem age", sem link e sem linha nenhuma de Próxima ação.
+    const c = cartao(p);
+    expect(c).toContain('>Próxima ação</h2>');
+    expect(c).toContain('Próxima ação indisponível.');
+    expect(c).toContain('Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.');
+    expect(c).not.toContain('Quem age:');
+    expect(c).not.toContain('<a ');
+    expect(c).not.toMatch(/Montar o pacote|Decidir entre|Gerar o Pedido|Acompanhar|Escrever/);
+    // O resto da página continua: cabeçalho, dados, versões, status e histórico.
+    expect(p).toContain('<bdi>Pedidos duplicados no ERP (fictício)</bdi>');
+    expect(p).toContain('Pessoa Ficticia Solicitante');
+    expect(p).toContain(`DEC-${ID}-v1`);
+    for (const secao of [TEXTOS_DETALHE.secoes.dados, TEXTOS_DETALHE.secoes.versoes, TEXTOS_DETALHE.secoes.status, TEXTOS_DETALHE.secoes.historico]) expect(p, secao).toContain(`>${secao}</h2>`);
+    expect(ancorasSemAlvo(p)).toEqual([]);
+  };
+  // Uma linha só, de erro, com o evento, a rota e o motivo de lista fechada; nada da demanda (id, título, solicitante).
+  const esperarLog = (r: Awaited<ReturnType<typeof comLog>>, motivo: string) => {
+    const registros = r.registros();
+    expect(registros).toHaveLength(1);
+    expect(Object.keys(registros[0]!).sort()).toEqual(['codigoErro', 'evento', 'level', 'rota', 'time']);
+    expect(registros[0]).toMatchObject({ level: 50, evento: 'painel_etapas_incoerentes', rota: '/demandas/[id]', codigoErro: motivo });
+    const saida = r.linhas.join('');
+    for (const proibido of [ID, 'DEC-', 'ESP-', 'Pedidos duplicados', 'Pessoa Ficticia', 'SENTINELA']) expect(saida, proibido).not.toContain(proibido);
+  };
+
+  it('DEC lido incoerente com a vista da demanda (outro id): a página abre, a barra e a Próxima ação ficam indisponíveis (e não com estado errado), e o erro vai ao log', async () => {
     mObter.mockResolvedValue(demanda({ pacotesDecisao: [pacote(1)] }));
     mDec.mockResolvedValue(vistaDoDec(2));
-    await expect(detalhe(ID)).rejects.toThrow('etapas: DEC mais novo incoerente');
+    const r = await comLog(() => detalhe(ID));
+    esperarIndisponivel(r.p);
+    expect(r.p).not.toContain(`DEC-${ID}-v2`);
+    esperarLog(r, 'dec_mais_novo');
+  });
+
+  it('ESP lida incoerente com a vista da demanda (outro id): indisponível, o resto da página continua, log com o motivo', async () => {
+    mObter.mockResolvedValue(demanda({ especificacoes: [versao('ESP', 1)], pareceresRisco: [versao('RSK', 1)], pacotesDecisao: [pacote(1)] }));
+    mEsp.mockResolvedValue({ id: `ESP-${ID}-v9`, duvidasEmAberto: [] } as unknown as Awaited<ReturnType<typeof obterEspecificacao>>);
+    mDec.mockResolvedValue(vistaDoDec(1));
+    const r = await comLog(() => detalhe(ID));
+    esperarIndisponivel(r.p);
+    esperarLog(r, 'esp_mais_nova');
+  });
+
+  it('DEC aprovado sem opção (sem decisão e sem aprovação): indisponível, nunca "Aprovada, opção …" com opção inventada', async () => {
+    comAprovado('aprovada');
+    mDec.mockResolvedValue(vistaDoDec(1, { statusDecisao: 'aprovada', decisao: null, aprovadores: [] } as unknown as Partial<PacoteDecisaoVista>));
+    const r = await comLog(() => detalhe(ID));
+    esperarIndisponivel(r.p);
+    expect(r.p).not.toContain('Aprovada, opção');
+    esperarLog(r, 'dec_sem_opcao');
+  });
+
+  it('dado coerente: nenhuma linha de log e nenhum texto de indisponível', async () => {
+    comAprovado('aprovada', 'A');
+    const r = await comLog(() => detalhe(ID));
+    expect(r.linhas).toEqual([]);
+    expect(r.p).not.toContain('indisponíve');
+    expect(itensDaBarra(r.p)).toHaveLength(5);
   });
 
   it('a barra usa a vista lida do DEC: aprovado na opção B → "Aprovada, opção B" feita e o Pedido "Ainda não gerado" atual; nada da decisão a mais na tela', async () => {

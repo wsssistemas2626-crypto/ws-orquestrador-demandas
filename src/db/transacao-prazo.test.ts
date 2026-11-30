@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { count, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { novoBanco, type BancoDeTeste } from '../../test/banco';
 import { criarPool, type Db } from './index';
 import { evento } from './schema';
@@ -47,23 +47,31 @@ async function erroDe(p: Promise<unknown>): Promise<unknown> {
 }
 
 describe('M-3: prazo total com Postgres real', () => {
-  it('prazo de 400 ms e três pg_sleep(0.2): PrazoDaTransacaoEsgotado em menos de ~600 ms, nada gravado, conexão devolvida e limpa', async () => {
+  // 0.4.2 (ORQ-09 do DEC-DEM-20261130-0020-v1): a prova deixou de ser "em menos de 650 ms" no relógio da máquina e
+  // passou a ser a contagem de passos. Duas esperas de 200 ms gastam os 400 ms do prazo em qualquer máquina: a terceira
+  // nunca termina (o prazo a barra antes de sair, ou o Postgres a corta), e o INSERT nunca roda.
+  it('prazo de 400 ms e três pg_sleep(0.2): PrazoDaTransacaoEsgotado antes de a terceira espera terminar, nada gravado, conexão devolvida e limpa', async () => {
     const pool = criarPool(b.urlApp, { max: 1 });
     try {
-      const inicio = performance.now();
+      let esperasTerminadas = 0;
+      let chegouAoInsert = false;
       const e = await erroDe(
         comTransacao(
           pool,
           async ({ tx }) => {
-            for (let i = 0; i < 3; i++) await tx.execute(sql`select pg_sleep(0.2)`);
+            for (let i = 0; i < 3; i++) {
+              await tx.execute(sql`select pg_sleep(0.2)`);
+              esperasTerminadas++;
+            }
+            chegouAoInsert = true;
             await tx.insert(evento).values(linha);
           },
           { prazoMs: 400 },
         ),
       );
-      const decorrido = performance.now() - inicio;
       expect(e).toBeInstanceOf(PrazoDaTransacaoEsgotado);
-      expect(decorrido).toBeLessThan(650);
+      expect(esperasTerminadas).toBeLessThanOrEqual(2);
+      expect(chegouAoInsert).toBe(false);
       expect(await total()).toBe(0);
       expect(pool.waitingCount).toBe(0);
       expect(pool.idleCount).toBe(pool.totalCount);
@@ -75,17 +83,28 @@ describe('M-3: prazo total com Postgres real', () => {
     }
   });
 
-  it('pool de uma conexão, segura por outra chamada: a espera conta no prazo, rejeita dentro dele, e o pool não vaza', async () => {
+  // 0.4.2 (ORQ-09): sem medir o relógio da máquina. O relógio monotônico é o injetado, e só o temporizador do prazo
+  // (setTimeout e clearTimeout) é falso: 1 ms antes do prazo a chamada segue pendente; no prazo, rejeita.
+  it('pool de uma conexão, segura por outra chamada: a espera conta no prazo, rejeita exatamente nele (não antes), e o pool não vaza', async () => {
     const pool = criarPool(b.urlApp, { max: 1 });
     const segura = await pool.connect();
+    const corpo = vi.fn(async ({ tx }: { tx: Db }) => tx.insert(evento).values(linha));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
-      const inicio = performance.now();
-      const e = await erroDe(comTransacao(pool, async ({ tx }) => tx.insert(evento).values(linha), { prazoMs: 300 }));
-      const decorrido = performance.now() - inicio;
-      expect(e).toBeInstanceOf(PrazoDaTransacaoEsgotado);
-      expect(decorrido).toBeGreaterThanOrEqual(250);
-      expect(decorrido).toBeLessThan(1_000);
+      let agora = 0;
+      let assentou = false;
+      const pendente = erroDe(comTransacao(pool, corpo, { prazoMs: 300, agora: () => agora }));
+      void pendente.then(() => (assentou = true));
+      agora = 299;
+      await vi.advanceTimersByTimeAsync(299);
+      expect(assentou).toBe(false);
+      expect(pool.waitingCount).toBe(1);
+      agora = 300;
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await pendente).toBeInstanceOf(PrazoDaTransacaoEsgotado);
+      expect(corpo).not.toHaveBeenCalled();
     } finally {
+      vi.useRealTimers();
       segura.release();
     }
     // A conexão que chega depois do prazo é devolvida ao pool por quem desistiu.

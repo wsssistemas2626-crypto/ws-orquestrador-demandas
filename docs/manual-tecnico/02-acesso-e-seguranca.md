@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 14/11/2026 (0.4.1: ação `ler_situacao_pedido`, só do `construir`, na matriz e na tabela das integrações; 25 ações); 13/11/2026 (0.4.0: ação `registrar_andamento`, só do `construir`, na matriz e na tabela das integrações; limite próprio do andamento; a sétima chave, `andamento`, na vista do Awave); 12/11/2026 (0.3.1: prazo total nas transações das integrações, contando a espera por conexão, em "Tempo limite"; demanda do Awave não confirmada invisível para agente e `sistema`, na matriz); 12/11/2026 (0.3.0: atores de integração `awave` e `construir`, token de integração, matriz com a coluna das integrações e as quatro ações novas, tempo limite e 503 das integrações, Bearer sem `Origin`); 04/11/2026 (0.1.11: nome grudado na vista mínima, `reduzirErro`, `lerCode`, `erroJaReduzido` e `mapearErro` sem lançar, `ehErro` e `lerDigest`, `stack` lido uma vez no envio ao Sentry); 04/11/2026 (0.1.10: partes do nome do solicitante na vista mínima, `name` do erro lido uma vez e só como texto, marca do Sentry depois do envio); 04/11/2026 (0.1.9: classe e `code` do erro reduzido com regra mais estreita, `CLASSES_DO_PROJETO` e envio único ao Sentry por objeto de erro); 03/11/2026 (0.1.8: texto livre de ESP, RSK e DEC minimizado para quem não é pessoa e `normalizarErro` reduzindo objeto que não é `Error`; 0.1.7: vista mínima nas leituras de ESP, RSK e DEC, console para o Sentry e erro reduzido no `onRequestError`; 0.1.6: registro do erro de tela, console saneado, `ErroLeituraSessao` e vista mínima do agente) |
+| Atualizado em | 30/11/2026 (0.4.2: limite próprio do `/sign-out` e falha do "Sair", em RF-01; abertura da transação como tipo fechado, em "Tempo limite"); 14/11/2026 (0.4.1: ação `ler_situacao_pedido`, só do `construir`, na matriz e na tabela das integrações; 25 ações); 13/11/2026 (0.4.0: ação `registrar_andamento`, só do `construir`, na matriz e na tabela das integrações; limite próprio do andamento; a sétima chave, `andamento`, na vista do Awave); 12/11/2026 (0.3.1: prazo total nas transações das integrações, contando a espera por conexão, em "Tempo limite"; demanda do Awave não confirmada invisível para agente e `sistema`, na matriz); 12/11/2026 (0.3.0: atores de integração `awave` e `construir`, token de integração, matriz com a coluna das integrações e as quatro ações novas, tempo limite e 503 das integrações, Bearer sem `Origin`); 04/11/2026 (0.1.11: nome grudado na vista mínima, `reduzirErro`, `lerCode`, `erroJaReduzido` e `mapearErro` sem lançar, `ehErro` e `lerDigest`, `stack` lido uma vez no envio ao Sentry); 04/11/2026 (0.1.10: partes do nome do solicitante na vista mínima, `name` do erro lido uma vez e só como texto, marca do Sentry depois do envio); 04/11/2026 (0.1.9: classe e `code` do erro reduzido com regra mais estreita, `CLASSES_DO_PROJETO` e envio único ao Sentry por objeto de erro); 03/11/2026 (0.1.8: texto livre de ESP, RSK e DEC minimizado para quem não é pessoa e `normalizarErro` reduzindo objeto que não é `Error`; 0.1.7: vista mínima nas leituras de ESP, RSK e DEC, console para o Sentry e erro reduzido no `onRequestError`; 0.1.6: registro do erro de tela, console saneado, `ErroLeituraSessao` e vista mínima do agente) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-01, RF-02, RNF-10, RNF-12, RNF-13; controles C-01 a C-21 de `04-seguranca-aplicacao.md`; RF-01 a RF-03, RF-09 e RF-11 do pedido 0016 (0.3.0) e os controles IN-01 a IN-04, IN-09, IN-14 e IN-15 dele; RF-01, RF-10 e RF-12 do pedido 0017 (0.4.0) e os controles AN-01, AN-07 e AN-09 dele |
 | Fontes no código | `src/modules/acesso/` (`auth.ts`, `exigir-pessoa.ts`, `resolver-ator.ts`, `tokens-servico.ts`, `matriz.ts`, `ator.ts`, `bloqueio-verificacao.ts`), `src/modules/integracoes/tempo-limite.ts`, `src/db/transacao.ts` (desde a 0.3.1), `src/modules/demandas/confirmacao.ts` (desde a 0.3.1), `src/modules/limites.ts`, `src/db/schema/acesso.ts`, `src/lib/rota.ts`, `src/lib/erros.ts`, `src/lib/env.ts`, `src/lib/log.ts`, `src/lib/reduzir-erro.ts`, `src/lib/sentry.ts`, `src/lib/console-saneado.ts`, `src/instrumentation.ts` |
@@ -30,6 +30,12 @@
 - **Limites (RNF-12, C-06):**
   - login: 10 tentativas por minuto por IP (`rateLimit` em memória). O IP vem do cabeçalho de
     `CABECALHO_IP_CLIENTE` (padrão `x-real-ip`, que o Traefik do Easypanel sobrescreve);
+  - sair (desde a 0.4.2, ORQ-06): `/sign-out` tem regra própria, 60 por minuto por IP. O contador é por IP e caminho,
+    então o login segue em 10 e os demais caminhos na regra geral, de 10 por minuto. Se o sair falha (erro devolvido,
+    como 429 ou 5xx, rede ou resposta fora do formato; `tentarSair`, `src/components/casca/sair.ts`), o painel não vai
+    a `/entrar` e avisa ([cap. 08](08-painel.md#casca-e-gaveta-rf-03-rf-04)). Limite conhecido (B-3): se o banco falhar
+    ao apagar a sessão, o Better Auth responde sucesso, não há aviso, e a sessão vale até expirar para quem tiver o
+    token;
   - verificação do código: 5 erros na mesma conta em 15 min, de qualquer IP, bloqueiam a verificação dessa conta por
     15 min (`bloqueio-verificacao.ts`). O bloqueio próprio do plugin `twoFactor` (10 erros seguidos) continua ligado
     como camada a mais.
@@ -83,7 +89,13 @@ teto, no uso de IA, em `configuracao_agente` nem em `GET /api/agentes` (RF-11 do
   que o serviço abre para um ator de integração (`executarComOrcamento`). Pessoa, agente e `sistema` seguem com o
   `statement_timeout` do pool e sem prazo total. São duas camadas:
   - **piso por instrução** (desde a 0.3.0): `lock_timeout` de 2 s e `statement_timeout` de 5 s, ou 10 s na entrega do
-    pedido (`limitarTempo`, `SET LOCAL` com literais, rodados na abertura da transação);
+    pedido (`PISO_MS`, escolhido por `pisoDe`). Desde a 0.4.2 (ORQ-11), a abertura de `comTransacao` é um tipo
+    fechado, `PisoDeTempo` (`statementMs` e `lockMs`, inteiros positivos; outro formato lança antes de pedir a conexão),
+    e não mais uma função. O próprio `comTransacao` grava o piso logo depois do `BEGIN`, numa instrução só (`set_config`
+    com os valores por parâmetro) e nunca acima do prazo restante; com o prazo vencido, lança antes de gravar.
+    `tempo-limite.ts` não manda mais instrução ao banco, e `limitarTempo` saiu. O
+    `test/estatico/sem-paralelo-na-transacao.test.ts` reprova `Promise.all`, `allSettled`, `race` e `any` em
+    `src/modules` e `src/db`, com uma exceção exata em `transacao.ts` (a espera pela conexão);
   - **prazo total da transação** (desde a 0.3.1, M-3): 8 s, ou 12 s na entrega (`PRAZO_TOTAL_MS`, `prazoTotalDe`),
     abaixo do corte do cliente (10 s no Awave, 15 s no `/construir`). O prazo começa antes de pedir a conexão ao pool,
     então a espera por uma conexão livre conta. Antes de cada instrução, `comTransacao` confere o que resta. Com o

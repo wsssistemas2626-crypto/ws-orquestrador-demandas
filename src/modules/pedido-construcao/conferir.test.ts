@@ -103,7 +103,8 @@ async function prepararAprovado(op: Preparo = {}): Promise<{ demandaId: string; 
 }
 
 // Como a entrega vai chamar: dentro de uma transação, sem ator e sem confirmação.
-const conferir = (decId: string) => comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId));
+// 0.4.2 (ORQ-05): a entrega declara que não exige a confirmação da demanda (confirmacao-0020.test.ts prova os dois lados).
+const conferir = (decId: string) => comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId, { exigirConfirmacao: false }));
 
 const totalDeEventos = async () => (await b.db.select({ n: count() }).from(evento))[0]!.n;
 const eventosDoDec = (decId: string) => b.db.select().from(evento).where(eq(evento.entidadeId, decId));
@@ -161,7 +162,8 @@ describe('conferirEMontarPedido: a mesma montagem da geração (ADR-26)', () => 
     expect(await totalDeEventos()).toBe(antes);
     expect(await eventosDoDec(decId)).toEqual(doDecAntes);
     expect(doDecAntes.some((e) => e.acao === 'pedido_gerado')).toBe(false);
-    expect(conferirEMontarPedido.length).toBe(2);
+    // 0.4.2 (ORQ-05): a transação, o id e a opção obrigatória `exigirConfirmacao`; nenhum ator nem confirmação de dado pessoal.
+    expect(conferirEMontarPedido.length).toBe(3);
   });
 
   it('aceita a transação de quem chama: dentro dela devolve o pedido, e nada fica gravado depois do rollback', async () => {
@@ -169,7 +171,7 @@ describe('conferirEMontarPedido: a mesma montagem da geração (ADR-26)', () => 
     const antes = await totalDeEventos();
     await expect(
       comTransacao(b.poolApp, async ({ tx }) => {
-        const r = await conferirEMontarPedido(tx, decId);
+        const r = await conferirEMontarPedido(tx, decId, { exigirConfirmacao: false });
         expect(r.dec.id).toBe(decId);
         throw new Error('desfaz');
       }),

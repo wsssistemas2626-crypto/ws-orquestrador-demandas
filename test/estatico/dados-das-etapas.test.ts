@@ -16,7 +16,8 @@ const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const ler = (arquivo: string) => readFileSync(`${raiz}${arquivo}`, 'utf8');
 
 const MODULO = 'src/components/dados-das-etapas.ts';
-const FUNCOES = ['etapasDaDemanda', 'proximaAcao'] as const;
+// 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): o recuo `etapasOuIndisponivel` entra na mesma regra, só página o chama.
+const FUNCOES = ['etapasDaDemanda', 'proximaAcao', 'etapasOuIndisponivel'] as const;
 
 // Lista de permissão das importações por valor do módulo.
 const VALOR_PERMITIDO: readonly string[] = ['./rotulos', './dados-do-pacote'];

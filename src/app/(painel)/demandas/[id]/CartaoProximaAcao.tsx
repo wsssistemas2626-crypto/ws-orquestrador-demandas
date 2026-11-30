@@ -3,9 +3,12 @@
 // link comum; destino na própria página (seção de dúvidas ou de status) leva o foco ao `h2` da seção (LinkNestaPagina).
 // O foco fica branco dentro do marinho (`superficie-escura`). O cartão só informa: não habilita, desabilita nem esconde
 // nada. A ação chega pronta de proximaAcao, que só a página chama (CA-09.4).
+//
+// 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): com `acao` igual a 'indisponivel' (dado incoerente, decidido pela página),
+// o mesmo cartão e o mesmo título, com os dois textos fixos: sem o que falta, sem "Quem age" e sem link.
 import Link from 'next/link';
 import { classeDoBotao } from '../../../../components/Botao';
-import { TEXTOS_ETAPAS, type ProximaAcao } from '../../../../components/dados-das-etapas';
+import { TEXTOS_ETAPAS, TEXTOS_ETAPAS_INDISPONIVEIS, type ProximaAcao } from '../../../../components/dados-das-etapas';
 import { ID_SECAO } from './detalhe';
 import { LinkNestaPagina } from './LinkNestaPagina';
 
@@ -26,7 +29,7 @@ function LinkDaAcao({ link }: { link: NonNullable<ProximaAcao['link']> }) {
   );
 }
 
-export function CartaoProximaAcao({ acao, className }: { acao: ProximaAcao; className?: string }) {
+export function CartaoProximaAcao({ acao, className }: { acao: ProximaAcao | 'indisponivel'; className?: string }) {
   return (
     <section
       aria-labelledby={ID_PROXIMA_ACAO}
@@ -35,12 +38,21 @@ export function CartaoProximaAcao({ acao, className }: { acao: ProximaAcao; clas
       <h2 id={ID_PROXIMA_ACAO} className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-azul-claro">
         {TEXTOS_ETAPAS.titulo}
       </h2>
-      <p className="text-lg font-bold text-branco">{acao.oQueFalta}</p>
-      {acao.detalhe ? <p className="text-sm text-texto-claro">{acao.detalhe}</p> : null}
-      <p className="text-sm text-texto-claro">
-        <span className="font-semibold">{TEXTOS_ETAPAS.quemAge}</span> {acao.quemAge}
-      </p>
-      {acao.link ? <LinkDaAcao link={acao.link} /> : null}
+      {acao === 'indisponivel' ? (
+        <>
+          <p className="text-lg font-bold text-branco">{TEXTOS_ETAPAS_INDISPONIVEIS.acao}</p>
+          <p className="text-sm text-texto-claro">{TEXTOS_ETAPAS_INDISPONIVEIS.detalhe}</p>
+        </>
+      ) : (
+        <>
+          <p className="text-lg font-bold text-branco">{acao.oQueFalta}</p>
+          {acao.detalhe ? <p className="text-sm text-texto-claro">{acao.detalhe}</p> : null}
+          <p className="text-sm text-texto-claro">
+            <span className="font-semibold">{TEXTOS_ETAPAS.quemAge}</span> {acao.quemAge}
+          </p>
+          {acao.link ? <LinkDaAcao link={acao.link} /> : null}
+        </>
+      )}
     </section>
   );
 }
