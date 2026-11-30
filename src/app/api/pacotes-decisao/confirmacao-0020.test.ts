@@ -5,6 +5,7 @@
 // pedido já gerado não muda. Depois da confirmação por pessoa, e na demanda criada por pessoa, tudo como na 0.4.1.
 // Rotas, Server Action, tokens e Postgres reais; tokens só gerados em tempo de teste. Dados fictícios.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registrarDecisaoNoPainel } from '../../(painel)/pacotes-decisao/[decId]/acoes';
 import { gerarPedidoNoPainel } from '../../(painel)/pacotes-decisao/[decId]/acoes-pedido';
 import * as rotaDecDaDemanda from '../demandas/[id]/pacotes-decisao/route';
 import * as rotaEspDaDemanda from '../demandas/[id]/especificacoes/route';
@@ -180,6 +181,16 @@ describe('ORQ-05: demanda do Awave que aguarda confirmação não tem decisão a
     );
     expect(daAdm.status).toBe(409);
     expect(await daAdm.json()).toEqual({ erro: 'conflito', mensagem: TEXTO_DECISAO });
+    const depois = await gravadoNa(demandaId);
+    expect(depois).toEqual(antes);
+    expect(depois).toMatchObject(SEM_DECISAO);
+  });
+
+  it('a Server Action do painel (T11) recusa a aprovação com o mesmo 409 e a mesma mensagem, e não grava', async () => {
+    const { demandaId, decId } = await doAwave();
+    const antes = await gravadoNa(demandaId);
+    const acao = await registrarDecisaoNoPainel({ decId, decisao: { statusDecisao: 'aprovada', opcaoEscolhida: 'A' } });
+    expect(acao).toEqual({ ok: false, erro: 'conflito', mensagem: TEXTO_DECISAO });
     const depois = await gravadoNa(demandaId);
     expect(depois).toEqual(antes);
     expect(depois).toMatchObject(SEM_DECISAO);
