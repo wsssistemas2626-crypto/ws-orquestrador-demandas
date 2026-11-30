@@ -6,11 +6,14 @@
 //   3. já decidido → 409 (CA-11.3);
 //   4. não é o DEC mais novo da demanda → 409, em qualquer decisão (08-correcao, A-01): decidir um DEC antigo encerrava
 //      a demanda por cima do mais novo;
-//   5. desatualizado, relido sob a trava → 409 só para aprovar (CA-12.2, CA-12.3);
-//   6. rascunho de agente citado sem a confirmação de revisão → 400 (CA-13.4);
-//   7. devolvida: a demanda vai a em_analise pelo ator sistema; arquivada: o destino de arquivamento.ts pelo vigente
+//   5. só para aprovar: a demanda veio de integração e ainda aguarda a confirmação de uma pessoa → 409 (0.4.2, ORQ-05;
+//      a mesma regra de aguardaConfirmacao da 0.3.1, lida sob a trava). Vale para a única aprovação e para a primeira de
+//      duas, antes de gravar; devolver e arquivar não passam por ela;
+//   6. desatualizado, relido sob a trava → 409 só para aprovar (CA-12.2, CA-12.3);
+//   7. rascunho de agente citado sem a confirmação de revisão → 400 (CA-13.4);
+//   8. devolvida: a demanda vai a em_analise pelo ator sistema; arquivada: o destino de arquivamento.ts pelo vigente
 //      lido depois da decisão (0.4.1, S-04);
-//   8. aprovada: o papel é o da conta (C-11, P1-a); nível cto só por conta cto (P1-b), e só se o aprovado vigente da
+//   9. aprovada: o papel é o da conta (C-11, P1-a); nível cto só por conta cto (P1-b), e só se o aprovado vigente da
 //      demanda não exigiu a administradora → 409, antes de gravar (S-01 da 04-revisao do 0014); nível
 //      cto_e_administradora com as duas aprovações, a mesma opção e a referência ao documento assinado da
 //      administradora. A aprovação não muda o status da demanda (P1-d).
@@ -30,6 +33,7 @@ import { autorizar } from '../acesso/matriz';
 import { MENSAGENS_ACESSO } from '../acesso/mensagens';
 import type { DepsDemanda } from '../demandas/servico';
 import { estadoDoVigente } from '../demandas/arquivamento';
+import { aguardaConfirmacao } from '../demandas/confirmacao';
 import { ehStatusFinal, mudarStatusPeloSistema, mudarStatusPorArquivamento } from '../demandas/transicoes';
 import { registrarEvento } from '../historico/registrar';
 import { travarDemanda } from '../versoes';
@@ -51,6 +55,8 @@ export const MENSAGENS_DECISAO = {
   naoEhOMaisNovo: 'a demanda tem um pacote mais novo; só o mais novo pode ser decidido.',
   // M-08: texto decidido na 02-triagem do DEC-DEM-20261103-0007-v1, para revisão da ux-ui-design.
   demandaFinal: 'a demanda está em status final; o pacote não pode mais ser decidido.',
+  // 0.4.2 (ORQ-05): texto fixo da 02-triagem do DEC-DEM-20261130-0020-v1, sem id nem nome, para revisão da ux-ui-design.
+  aguardaConfirmacao: 'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote.',
   // S-01 da 04-revisao do DEC-DEM-20261104-0014-v1: texto fixo, sem id nem nome. Revisto na 0.4.1 (03-ux-ui-design do
   // DEC-DEM-20261111-0018-v1, seção 5).
   nivelMenorQueOVigente:
@@ -241,6 +247,9 @@ export async function registrarDecisao(
 
     if (pacote.decisao) throw conflito(MENSAGENS_DECISAO.jaDecidido);
     if (pacote.versao < (await versaoMaisNova(tx, pacote.demandaId))) throw conflito(MENSAGENS_DECISAO.naoEhOMaisNovo);
+    // 0.4.2 (ORQ-05): o D1 vale também para pessoa. Sob a trava da demanda (a confirmação trava a mesma linha: a que
+    // chegar ao mesmo tempo espera esta transação ou já é vista) e antes de `aprovar`, que grava.
+    if (entrada.statusDecisao === 'aprovada' && (await aguardaConfirmacao(tx, pacote.demandaId))) throw conflito(MENSAGENS_DECISAO.aguardaConfirmacao);
     if (entrada.statusDecisao === 'aprovada' && pacote.desatualizado) throw conflito(MENSAGENS_DECISAO.desatualizado);
     if (pacote.rascunhosCitados.length > 0 && entrada.revisouRascunhosDeAgente !== true) {
       throw camposInvalidos([{ campo: 'revisouRascunhosDeAgente', mensagem: MENSAGENS_DECISAO.revisarRascunhos }]);

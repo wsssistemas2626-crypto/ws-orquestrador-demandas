@@ -5,7 +5,7 @@
 //
 // Indisponível sem sair da ordem do Tab (03, 2.6): quem usa passa `aria-disabled` (sem `disabled`) e o motivo por
 // `aria-describedby`; o visual vem das classes `aria-disabled:` da base. O que o clique faz nesse estado é de quem usa.
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 
 export type VarianteBotao = 'primario' | 'secundario' | 'perigo' | 'link' | 'sobre-escuro' | 'claro-sobre-escuro';
 
@@ -25,6 +25,9 @@ const VARIANTES: Readonly<Record<VarianteBotao, string>> = {
 export const classeDoBotao = (variante: VarianteBotao = 'primario'): string => `${BASE} ${VARIANTES[variante]}`;
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  // 0.4.2 (ORQ-06): só o tipo. No React 19 o `ref` é prop comum e já chega ao <button> por `...resto`; quem precisa
+  // devolver o foco ao botão (o "Sair" depois de uma falha) passa o ref.
+  ref?: Ref<HTMLButtonElement>;
   variante?: VarianteBotao;
   carregando?: boolean;
   textoCarregando?: string;

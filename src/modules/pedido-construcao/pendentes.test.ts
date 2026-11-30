@@ -233,7 +233,7 @@ describe('listarPendentes: o que o /construir pode buscar (RF-12, IN-10)', () =>
   it('P-02: o DEC continua na lista quando a entrega seria recusada pelo nome do solicitante (a lista não monta o pedido)', async () => {
     const { demandaId, decId } = await prepararGerado({ titulo: 'Pedido da Joana Ficticia' });
     await alterarDemanda(deps, cto, demandaId, alterarDemandaSchema.parse({ solicitanteNome: 'Joana Ficticia' }));
-    const recusa = await comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId)).then(
+    const recusa = await comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId, { exigirConfirmacao: false })).then(
       () => null,
       (e: unknown) => e,
     );

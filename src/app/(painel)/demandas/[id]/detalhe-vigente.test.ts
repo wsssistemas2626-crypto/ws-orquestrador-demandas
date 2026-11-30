@@ -6,6 +6,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErroDominio } from '../../../../lib/erros';
+import { substituirDestinoDoLog } from '../../../../lib/log';
 import type { AtorPessoa } from '../../../../modules/acesso/ator';
 import { exigirPessoaNaPagina } from '../../../../modules/acesso/exigir-pessoa';
 import { autorizar } from '../../../../modules/acesso/matriz';
@@ -256,9 +257,43 @@ describe('T05 com o DEC mais novo arquivado: leitura do vigente (G9; CV-09)', ()
     await expect(detalhe(ID)).rejects.toThrow('SENTINELA-ERRO do vigente');
   });
 
-  it('vigente lido com outro id (vista incoerente) vira erro, e não uma barra com estado errado', async () => {
+  // 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): antes, a página rejeitava. A regra continua ("incoerente não vira estado
+  // errado"): a barra e a Próxima ação recuam para "indisponível", o resto da página fica e o erro vai ao log.
+  it('vigente lido com outro id (vista incoerente): a página abre com a barra e a Próxima ação indisponíveis, e não com estado errado; o erro vai ao log', async () => {
     mObter.mockResolvedValue(demanda('aprovada', [pacote(2, 'arquivada'), pacote(1, 'aprovada')]));
     dublePorId({ [V1]: vistaDoDec(`DEC-${ID}-v7`, 'aprovada', 'A') });
-    await expect(detalhe(ID)).rejects.toThrow('etapas: DEC vigente incoerente');
+    const linhas: string[] = [];
+    substituirDestinoDoLog({ write: (l) => linhas.push(l) });
+    let p: string;
+    try {
+      p = await detalhe(ID);
+    } finally {
+      substituirDestinoDoLog(null);
+    }
+    // A barra e o cartão: só os textos fixos, sem etapa, estado, id do DEC lido, link nem linha de Próxima ação.
+    expect(p).toContain('Etapas indisponíveis: os dados desta demanda estão incoerentes.');
+    expect(itensDaBarra(p)).toEqual([]);
+    expect(p).not.toContain('data-marca=');
+    expect(p).not.toContain('aria-current="step"');
+    expect(p).not.toContain('Aprovada, opção');
+    expect(p).not.toContain(`DEC-${ID}-v7`);
+    const c = cartao(p);
+    expect(c).toContain('Próxima ação indisponível.');
+    expect(c).toContain('Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.');
+    expect(c).not.toContain('Quem age:');
+    expect(c).not.toContain('<a ');
+    expect(c).not.toContain('Gerar o Pedido de Construção');
+    // O resto da página continua, e nada do que a T05 não mostra aparece.
+    expect(p).toContain('<bdi>Arquivamento com vigente (fictício)</bdi>');
+    expect(p).toContain('Pessoa Ficticia Solicitante');
+    expect(p).toContain(V1);
+    expect(p).toContain(V2);
+    expect(p).not.toContain('SENTINELA');
+    // O log: uma linha de erro, com evento, rota e motivo fixos, sem id, título nem solicitante.
+    const registros = linhas.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(registros).toHaveLength(1);
+    expect(Object.keys(registros[0]!).sort()).toEqual(['codigoErro', 'evento', 'level', 'rota', 'time']);
+    expect(registros[0]).toMatchObject({ level: 50, evento: 'painel_etapas_incoerentes', rota: '/demandas/[id]', codigoErro: 'dec_vigente' });
+    for (const proibido of [ID, 'DEC-', 'Arquivamento', 'Pessoa Ficticia', 'SENTINELA']) expect(linhas.join(''), proibido).not.toContain(proibido);
   });
 });

@@ -37,7 +37,7 @@ import { classeDoBotao } from '../../../../components/Botao';
 import { Cartao } from '../../../../components/Cartao';
 import { estadoDaConfirmacao, type EstadoDaConfirmacao } from '../../../../components/dados-da-confirmacao';
 import { AVISO_DEMANDA, TEXTOS_DEMANDA } from '../../../../components/dados-da-demanda';
-import { etapasDaDemanda, proximaAcao, vigenteDe, type DadosDasEtapas } from '../../../../components/dados-das-etapas';
+import { etapasDaDemanda, etapasOuIndisponivel, proximaAcao, vigenteDe, type DadosDasEtapas } from '../../../../components/dados-das-etapas';
 import { secaoDoAndamento } from '../../../../components/dados-do-andamento';
 import { chegadaDaEspecificacao } from '../../../../components/dados-da-especificacao';
 import { chegadaDoParecer } from '../../../../components/dados-do-parecer';
@@ -61,6 +61,7 @@ import { Selo } from '../../../../components/Selo';
 import { Tabela } from '../../../../components/Tabela';
 import { obterDeps } from '../../../../lib/deps';
 import { formatarDataHora } from '../../../../lib/fuso';
+import { log } from '../../../../lib/log';
 import { exigirPessoaNaPagina } from '../../../../modules/acesso/exigir-pessoa';
 import { autorizar } from '../../../../modules/acesso/matriz';
 import {
@@ -427,7 +428,8 @@ export default async function PaginaDemanda({ params, searchParams }: Props) {
   const estado = estadoDaConfirmacao({ origem, status: d.status, historico });
   const aguardando = estado.tipo === 'aguardando';
   const confirmacao = secaoDaConfirmacao(estado);
-  // RF-08 e RF-09: só o que a página já leu; dado incoerente vira erro e a tela de erro de hoje (T10).
+  // RF-08 e RF-09: só o que a página já leu. 0.4.2 (ORQ-19): dado incoerente não derruba mais a página nem vira estado
+  // errado: a barra e a Próxima ação ficam "indisponíveis", o resto da página continua, e o erro vai ao log.
   const dadosDasEtapas: DadosDasEtapas = {
     demanda: d,
     espMaisNova: esp,
@@ -438,8 +440,12 @@ export default async function PaginaDemanda({ params, searchParams }: Props) {
     andamento: d.andamento,
     decVigente,
   };
-  const etapas = etapasDaDemanda(dadosDasEtapas);
-  const acao = proximaAcao(dadosDasEtapas);
+  const exibicao = etapasOuIndisponivel(() => ({ etapas: etapasDaDemanda(dadosDasEtapas), acao: proximaAcao(dadosDasEtapas) }));
+  // Evento, rota e motivo fixos, no padrão dos `painel_*_falhou`: sem id, título, texto nem nome (C-21). O motivo, de
+  // lista fechada, vai em `codigoErro`, que é campo da lista de permissão do log.
+  if (exibicao.tipo === 'indisponivel') log.error({ evento: 'painel_etapas_incoerentes', rota: '/demandas/[id]', codigoErro: exibicao.motivo });
+  const etapas = exibicao.tipo === 'ok' ? exibicao.etapas : 'indisponivel';
+  const acao = exibicao.tipo === 'ok' ? exibicao.acao : 'indisponivel';
   // 0.4.0 (T13): null sem andamento ou com valor fora do esquema (CA-09.4, CA-04.6): a seção não existe.
   const andamento = secaoDoAndamento(d.andamento, d.pacotesDecisao, formatarDataHora);
   const s = TEXTOS_DETALHE.secoes;

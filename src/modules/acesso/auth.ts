@@ -108,12 +108,16 @@ export function criarAuth(op: { db: Db; config: ConfigApp; relogio?: Relogio }) 
     // Ligado também no desenvolvimento e no teste (o padrão do Better Auth só liga em produção). O login tem regra
     // própria explícita: a padrão do Better Auth para /sign-in (3 em 10 s, zerada a cada 10 s sem pedido) deixa passar
     // mais de 10 tentativas por minuto em ritmo espaçado (RNF-12, C-06).
+    // 0.4.2 (ORQ-06): o /sign-out sai da regra global e ganha regra própria folgada, 60 por minuto por IP: o "Sair" não
+    // pode receber 429 com 10 saídas do mesmo IP no minuto, e ainda assim a rota, que vai ao banco, tem teto. O contador
+    // do Better Auth é por IP e caminho: esta regra não toca o balde do login, que segue em 10 por minuto, nem o dos
+    // demais caminhos (limite-do-sair-0020.test.ts).
     rateLimit: {
       enabled: true,
       window: 60,
       max: 10,
       storage: 'memory',
-      customRules: { '/sign-in/email': { window: 60, max: 10 } },
+      customRules: { '/sign-in/email': { window: 60, max: 10 }, '/sign-out': { window: 60, max: 60 } },
     },
     advanced: {
       // Explícitos: sem eles, o Better Auth desliga a conferência de origem quando NODE_ENV=test, e o teste deixaria

@@ -3,7 +3,8 @@
 // demanda inexistente (corpo e cabeçalhos), some da listagem (itens e total) e recusa ESP, RSK e DEC com esse 404, antes
 // do status final e do limite, sem gravar nada. As seis leituras de ESP, RSK e DEC também. Depois da confirmação, tudo
 // como na 0.3.0. Pessoa vê e age antes e depois. Rotas, tokens e Postgres reais; tokens só gerados em tempo de teste e
-// nunca em mensagem de expect. Cada describe tem banco e relógio próprios. Dados fictícios.
+// nunca em mensagem de expect. Cada describe tem banco e relógio próprios; no da listagem, cada caso monta o próprio
+// estado (0.4.2, ORQ-09). Dados fictícios.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as rotaDecDaDemanda from './[id]/pacotes-decisao/route';
 import * as rotaEspDaDemanda from './[id]/especificacoes/route';
@@ -170,19 +171,24 @@ describe('M-1: o agente não lê a demanda do Awave que aguarda confirmação', 
 
 describe('M-1: a listagem do agente não traz a demanda que aguarda confirmação (itens e total)', () => {
   const a = ambiente();
-  const ids: { antiga: string; escondida: string; nova: string } = { antiga: '', escondida: '', nova: '' };
 
-  beforeAll(async () => {
-    // Da mais antiga para a mais nova: confirmada, não confirmada, confirmada. A listagem vem da mais nova para a mais
-    // antiga, então a escondida fica no meio.
-    ids.antiga = await criarDoAwave(a);
+  // 0.4.2 (ORQ-09 do DEC-DEM-20261130-0020-v1): cada caso monta o próprio estado, num banco sem demanda nenhuma, e não
+  // deixa nada para os outros. Antes, as três demandas nasciam num beforeAll, e o caso que confirma a escondida mudava o
+  // que os outros dois liam: eles só passavam se rodassem antes dele. Agora ele é o primeiro do describe, de propósito:
+  // se o estado voltar a ser dividido, os dois seguintes falham em toda execução, e não só de vez em quando.
+  // Da mais antiga para a mais nova: confirmada, não confirmada, confirmada. A listagem vem da mais nova para a mais
+  // antiga, então a escondida fica no meio.
+  async function montar(): Promise<{ antiga: string; escondida: string; nova: string }> {
+    await a.b.poolMigrator.query('truncate demanda, evento cascade');
+    const antiga = await criarDoAwave(a);
     a.relogio.avancar(MINUTO);
-    ids.escondida = await criarDoAwave(a);
+    const escondida = await criarDoAwave(a);
     a.relogio.avancar(MINUTO);
-    ids.nova = await criarDoAwave(a);
-    await confirmarDemanda(a.deps, a.pessoa, ids.antiga);
-    await confirmarDemanda(a.deps, a.pessoa, ids.nova);
-  });
+    const nova = await criarDoAwave(a);
+    await confirmarDemanda(a.deps, a.pessoa, antiga);
+    await confirmarDemanda(a.deps, a.pessoa, nova);
+    return { antiga, escondida, nova };
+  }
 
   const pagina = async (query: string, c: Credencial) => {
     const r = await listar(query, c);
@@ -191,7 +197,17 @@ describe('M-1: a listagem do agente não traz a demanda que aguarda confirmaçã
     return { ids: corpo.itens.map((i) => i.id), total: corpo.total };
   };
 
+  it('a pessoa continua vendo as três, e o agente passa a ver a escondida depois da confirmação', async () => {
+    const ids = await montar();
+    expect(await pagina('origem=awave', { cookie: a.cookie })).toEqual({ ids: [ids.nova, ids.escondida, ids.antiga], total: 3 });
+    // Antes da confirmação, o agente vê só as duas (a mesma afirmação dos outros casos, com o estado deste).
+    expect(await pagina('origem=awave', { bearer: a.tokens.risco })).toEqual({ ids: [ids.nova, ids.antiga], total: 2 });
+    await confirmarDemanda(a.deps, a.pessoa, ids.escondida);
+    expect(await pagina('origem=awave', { bearer: a.tokens.risco })).toEqual({ ids: [ids.nova, ids.escondida, ids.antiga], total: 3 });
+  });
+
   it('com e sem filtro de origem, para agente: a escondida não está nos itens e o total não a conta', async () => {
+    const ids = await montar();
     for (const query of ['origem=awave', '']) {
       const p = await pagina(query, { bearer: a.tokens.risco });
       expect(p.ids, query).toEqual([ids.nova, ids.antiga]);
@@ -200,15 +216,10 @@ describe('M-1: a listagem do agente não traz a demanda que aguarda confirmaçã
   });
 
   it('limit e offset na borda: a página não tem buraco nem a escondida', async () => {
+    const ids = await montar();
     expect(await pagina('origem=awave&limit=1&offset=0', { bearer: a.tokens.risco })).toEqual({ ids: [ids.nova], total: 2 });
     expect(await pagina('origem=awave&limit=1&offset=1', { bearer: a.tokens.risco })).toEqual({ ids: [ids.antiga], total: 2 });
     expect(await pagina('origem=awave&limit=1&offset=2', { bearer: a.tokens.risco })).toEqual({ ids: [], total: 2 });
-  });
-
-  it('a pessoa continua vendo as três, e o agente passa a ver a escondida depois da confirmação', async () => {
-    expect(await pagina('origem=awave', { cookie: a.cookie })).toEqual({ ids: [ids.nova, ids.escondida, ids.antiga], total: 3 });
-    await confirmarDemanda(a.deps, a.pessoa, ids.escondida);
-    expect(await pagina('origem=awave', { bearer: a.tokens.risco })).toEqual({ ids: [ids.nova, ids.escondida, ids.antiga], total: 3 });
   });
 });
 

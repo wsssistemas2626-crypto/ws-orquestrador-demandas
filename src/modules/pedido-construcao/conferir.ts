@@ -1,6 +1,8 @@
 // Conferência e montagem do Pedido de Construção (RF-22 passos 3 a 11 do cap. 05, ADR-26). A geração (gerar.ts) e a
 // entrega ao /construir (entregar.ts) chamam esta mesma função: os bytes são iguais por construção (CA-22.2). Nesta ordem:
-//   1. a demanda do DEC (404 se o DEC não existe), travada como na decisão; demanda em status final → 409 (M-08). Só
+//   1. a demanda do DEC (404 se o DEC não existe), travada como na decisão; demanda em status final → 409 (M-08); com
+//      `exigirConfirmacao` (a geração), demanda de integração que ainda aguarda a confirmação de uma pessoa → 409
+//      (0.4.2, ORQ-05; a entrega ao /construir não exige: o pedido que ela entrega já foi gerado por pessoa). Só
 //      depois, o DEC, lido sob a trava, com decisão `aprovada` completa, ou 409 (CA-22.4); substituído por um aprovado
 //      mais novo da demanda → 409 (0.1.13: só o aprovado mais novo gera, e nunca há dois pedidos válidos da mesma
 //      demanda); desatualizado → 409 (A-03);
@@ -20,6 +22,7 @@ import { ErroDominio, MENSAGEM_NAO_ENCONTRADO } from '../../lib/erros';
 import { validarPedido } from '../../vendor/construir/pedido.mjs';
 import { encontrarDadosPessoais, type TipoDadoPessoal } from '../dados-pessoais/detectores';
 import { temNome } from '../dados-pessoais/minimizar';
+import { aguardaConfirmacao } from '../demandas/confirmacao';
 import { nomesDoSolicitante } from '../demandas/consultas';
 import { ehStatusFinal } from '../demandas/transicoes';
 import { obterEspecificacao } from '../especificacoes/consultas';
@@ -37,6 +40,9 @@ export const MENSAGENS_PEDIDO = {
   desatualizado: 'o pacote está desatualizado: a demanda tem ESP ou RSK mais nova que a citada.',
   // M-08: texto decidido na 02-triagem do DEC-DEM-20261103-0007-v1, para revisão da ux-ui-design.
   demandaFinal: 'a demanda está em status final; o pacote não gera mais Pedido de Construção.',
+  // 0.4.2 (ORQ-05): texto fixo da 02-triagem do DEC-DEM-20261130-0020-v1, sem id nem nome, para revisão da ux-ui-design.
+  aguardaConfirmacao:
+    'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de gerar o Pedido de Construção.',
   estudo: 'demanda do tipo estudo não gera Pedido de Construção',
   naoPassou: 'O pedido não passou na validação do /construir. Nada foi entregue.',
   // D3 do 0013: texto da 02-triagem, para revisão da ux-ui-design. Sem lista: não diz nada do DEC.
@@ -54,7 +60,11 @@ const TIPO_NOME = 'nome';
 
 const naoPassou = (erros: string[]) => new ErroDominio('nao_processavel', MENSAGENS_PEDIDO.naoPassou, { erros });
 
-export async function conferirEMontarPedido(tx: Db, decId: string): Promise<{ dec: PacoteDecisaoVista; json: string }> {
+// 0.4.2 (ORQ-05): obrigatório, para cada chamador declarar. `true` na geração; `false` na entrega ao /construir, que não
+// muda de contrato nem de resposta.
+export type OpcoesDaConferencia = { exigirConfirmacao: boolean };
+
+export async function conferirEMontarPedido(tx: Db, decId: string, op: OpcoesDaConferencia): Promise<{ dec: PacoteDecisaoVista; json: string }> {
   // M-08: o mesmo padrão de registrarDecisao. A trava da demanda põe em fila o encerramento e a ESP ou o RSK novos; o DEC
   // (e o `desatualizado`) só é lido depois dela.
   const [alvo] = await tx
@@ -66,6 +76,8 @@ export async function conferirEMontarPedido(tx: Db, decId: string): Promise<{ de
   const daCriacao = lerCaminhosDaCriacao(alvo.caminhosDaCriacao);
   const demandaTravada = await travarDemanda(tx, alvo.demandaId);
   if (ehStatusFinal(demandaTravada.status)) throw new ErroDominio('conflito', MENSAGENS_PEDIDO.demandaFinal);
+  // 0.4.2 (ORQ-05): sob a trava, no mesmo ponto das demais conferências. A confirmação trava a mesma linha da demanda.
+  if (op.exigirConfirmacao && (await aguardaConfirmacao(tx, alvo.demandaId))) throw new ErroDominio('conflito', MENSAGENS_PEDIDO.aguardaConfirmacao);
   const dec = await obterPacoteDecisao(tx, decId);
   if (dec.statusDecisao !== 'aprovada') throw new ErroDominio('conflito', MENSAGENS_PEDIDO.naoAprovado);
   // 0.1.13: lido junto com o DEC, sob a trava: uma aprovação do DEC mais novo ao mesmo tempo espera esta transação ou já

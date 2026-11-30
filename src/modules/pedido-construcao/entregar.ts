@@ -38,7 +38,8 @@ export async function entregarPedido(deps: DepsDemanda, ator: Ator, decId: strin
   return executarComOrcamento(deps.pool, ator, 'entrega', t, async ({ tx }) => {
     await travarPedido(tx, decId);
     if (!(await pedidoGeradoPorPessoa(tx, decId))) throw naoEncontrado();
-    const { dec, json } = await conferirEMontarPedido(tx, decId);
+    // 0.4.2 (ORQ-05): a entrega não exige a confirmação da demanda; quem exige é a geração, feita por pessoa (IN-10).
+    const { dec, json } = await conferirEMontarPedido(tx, decId, { exigirConfirmacao: false });
     const sha256 = sha256DoPedido(json);
     if (!RE_SHA256.test(sha256)) throw new Error('entrega: sha256 fora do formato');
     if ((await ultimoShaEntregue(tx, decId)) !== sha256) {

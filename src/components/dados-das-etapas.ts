@@ -71,13 +71,61 @@ const ABRIR_APROVADA = 'Abrir a decisão aprovada';
 
 // --- leitura comum ---
 
+// 0.4.2 (ORQ-19 do DEC-DEM-20261130-0020-v1): o dado incoerente tem classe própria, com o motivo de lista fechada e a
+// mensagem de sempre. Nada da demanda vai no erro (nem id). As duas regras continuam lançando; quem recua é
+// etapasOuIndisponivel, que a página chama, e só para esta classe.
+export const MOTIVOS_DA_INCOERENCIA = ['esp_mais_nova', 'dec_mais_novo', 'dec_vigente', 'dec_sem_opcao'] as const;
+export type MotivoDaIncoerencia = (typeof MOTIVOS_DA_INCOERENCIA)[number];
+
+const MENSAGEM_DA_INCOERENCIA: Readonly<Record<MotivoDaIncoerencia, string>> = {
+  esp_mais_nova: 'etapas: ESP mais nova incoerente',
+  dec_mais_novo: 'etapas: DEC mais novo incoerente',
+  dec_vigente: 'etapas: DEC vigente incoerente',
+  dec_sem_opcao: 'etapas: DEC aprovado sem opção',
+};
+
+// Sem `name` próprio: quem a reconhece é o `instanceof` de etapasOuIndisponivel. Assim a lista fechada de classes que
+// podem sair no log e no Sentry (CLASSES_DO_PROJETO, reduzir-erro.ts) não cresce; se um dia escapar, sai como 'Error'.
+export class DadoIncoerenteNasEtapas extends Error {
+  readonly motivo: MotivoDaIncoerencia;
+  constructor(motivo: MotivoDaIncoerencia) {
+    super(MENSAGEM_DA_INCOERENCIA[motivo]);
+    this.motivo = motivo;
+  }
+}
+
+// Textos fixos do estado "indisponível" da barra e do cartão (02-triagem do 0020, para revisão da ux-ui-design): sem
+// etapa, estado, id de versão nem link.
+export const TEXTOS_ETAPAS_INDISPONIVEIS = {
+  barra: 'Etapas indisponíveis: os dados desta demanda estão incoerentes.',
+  acao: 'Próxima ação indisponível.',
+  detalhe: 'Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.',
+} as const;
+
+export type EtapasEAcao = { etapas: EtapaDaDemanda[]; acao: ProximaAcao };
+export type EtapasOuIndisponivel = ({ tipo: 'ok' } & EtapasEAcao) | { tipo: 'indisponivel'; motivo: MotivoDaIncoerencia };
+
+// O recuo da T05: roda o cálculo que a página monta com etapasDaDemanda e proximaAcao (só página as chama, CA-09.4) e,
+// se o dado estiver incoerente, devolve "indisponível" com o motivo, em vez de derrubar a página. Nunca devolve estado
+// no lugar. Qualquer outro erro (status ou decisão fora da lista, erro de programa) sobe como antes.
+export function etapasOuIndisponivel(calcular: () => EtapasEAcao): EtapasOuIndisponivel {
+  try {
+    const { etapas, acao } = calcular();
+    return { tipo: 'ok', etapas, acao };
+  } catch (e) {
+    if (e instanceof DadoIncoerenteNasEtapas) return { tipo: 'indisponivel', motivo: e.motivo };
+    throw e;
+  }
+}
+
 // A ESP e o DEC mais novos têm de ser os da demanda (a página lê cada um pelo id de `d.especificacoes[0]` e de
-// `d.pacotesDecisao[0]`). Dado incoerente vira erro e a tela de erro de hoje, em vez de um estado errado (02, seção 5).
+// `d.pacotesDecisao[0]`). Dado incoerente vira erro, em vez de um estado errado (02, seção 5); desde a 0.4.2, a página
+// mostra a barra e a Próxima ação como indisponíveis, e não mais a tela de erro.
 // 0.4.1 (T13): o DEC vigente, quando veio, tem de ser o de vigenteDe(demanda).
 function conferir(x: DadosDasEtapas): void {
-  if ((x.demanda.especificacoes[0]?.id ?? null) !== (x.espMaisNova?.id ?? null)) throw new Error('etapas: ESP mais nova incoerente');
-  if ((x.demanda.pacotesDecisao[0]?.id ?? null) !== (x.decMaisNovo?.id ?? null)) throw new Error('etapas: DEC mais novo incoerente');
-  if (x.decVigente && x.decVigente.id !== (vigenteDe(x.demanda)?.id ?? null)) throw new Error('etapas: DEC vigente incoerente');
+  if ((x.demanda.especificacoes[0]?.id ?? null) !== (x.espMaisNova?.id ?? null)) throw new DadoIncoerenteNasEtapas('esp_mais_nova');
+  if ((x.demanda.pacotesDecisao[0]?.id ?? null) !== (x.decMaisNovo?.id ?? null)) throw new DadoIncoerenteNasEtapas('dec_mais_novo');
+  if (x.decVigente && x.decVigente.id !== (vigenteDe(x.demanda)?.id ?? null)) throw new DadoIncoerenteNasEtapas('dec_vigente');
 }
 
 const emStatusFinal = (s: Status): boolean => s === 'entregue' || s === 'encerrada';
@@ -93,7 +141,7 @@ const umaDeDuas = (dec: DecMaisNovo): boolean => dec.nivelAprovacaoRequerido ===
 // A opção aprovada: a da decisão, senão a da primeira aprovação. Sem nenhuma, erro: número errado não (02, seção 5).
 function opcaoAprovada(dec: ComOpcao): OpcaoDecisao {
   const opcao = dec.decisao?.opcaoEscolhida ?? dec.aprovadores[0]?.opcao;
-  if (!opcao) throw new Error('etapas: DEC aprovado sem opção');
+  if (!opcao) throw new DadoIncoerenteNasEtapas('dec_sem_opcao');
   return opcao;
 }
 

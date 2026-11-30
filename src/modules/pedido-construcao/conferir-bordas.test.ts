@@ -96,7 +96,8 @@ async function prepararAprovado(op: Preparo = {}): Promise<{ demandaId: string; 
 }
 
 // Como a entrega vai chamar: dentro de uma transação, sem ator e sem confirmação.
-const conferir = (decId: string) => comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId));
+// 0.4.2 (ORQ-05): a entrega declara que não exige a confirmação da demanda.
+const conferir = (decId: string) => comTransacao(b.poolApp, ({ tx }) => conferirEMontarPedido(tx, decId, { exigirConfirmacao: false }));
 
 const totalDeEventos = async () => (await b.db.select({ n: count() }).from(evento))[0]!.n;
 const pedidosGerados = async (decId: string) =>
@@ -143,7 +144,7 @@ describe('conferirEMontarPedido: a trava da demanda é da transação de quem ch
     const { demandaId, decId } = await prepararAprovado();
     expect(await codigoAoTravarDeFora(demandaId)).toBeNull();
     const codigoDentro = await comTransacao(b.poolApp, async ({ tx }) => {
-      const r = await conferirEMontarPedido(tx, decId);
+      const r = await conferirEMontarPedido(tx, decId, { exigirConfirmacao: false });
       expect(r.dec.id).toBe(decId);
       return codigoAoTravarDeFora(demandaId);
     });
