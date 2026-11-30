@@ -1191,7 +1191,9 @@ O monitor externo da saúde ainda não existe: até lá, a conferência é a da 
   que o próprio CI baixou para a tag.
 - **Primeira execução do gitleaks:** o repositório tem senhas fictícias de propósito (homologação, seed, e2e). Se o
   gitleaks acusar alguma, a triagem é do `seguranca-aplicacao`; nada entra em lista de exceção sem essa revisão.
-- **Tamanho da imagem:** cerca de 1,78 GB em disco (442 MB de conteúdo) na 0.4.1, medido por
+- **Tamanho da imagem:** 1,78 GB na 0.4.2, no `docker build` local rodado por Fabiano em 30/11/2026 às 13h04 UTC
+  (imagem `ws-orquestrador-demandas:local`, `sha256:bbe8ea1f840f`); o tamanho do conteúdo não foi informado nessa
+  medida. Na 0.4.1 era cerca de 1,78 GB em disco (442 MB de conteúdo), medido por
   `docker build -t ws-orquestrador-demandas:local` e `docker image ls` em 14/11/2026. Era 1,77 GB e 441 MB na 0.4.0
   (13/11/2026), 1,77 GB e 440 MB na 0.3.0 e na
   0.3.1, medido pela imagem da homologação; era 1,76 GB e 438 MB na 0.2.0, e 1,74 GB e 426 MB na 0.1.7. O tamanho vem de o worker, a migration e os scripts rodarem por `tsx`, que é

@@ -2,8 +2,8 @@
 pedido: DEC-DEM-20261130-0020-v1
 etapa: 05-entrega
 agente: devops-sre
-leu: [pedido.json, contrato-passagem.md, 02-tech-lead.md, 03-engenheiro-backend.md, 04-qa-automacao.md, 04-maestro.md, .github/workflows/ci.yml, .github/workflows/deploy.yml, Dockerfile, .env.example (só nomes), docs/operacao/deploy.md, CHANGELOG.md, package.json, test/estatico/projeto.test.ts, src/modules/demandas/confirmacao.ts, src/modules/demandas/confirmar.ts, src/modules/pedido-construcao/pendentes.ts, src/db/schema/decisao.ts, src/db/schema/historico.ts]
-status: bloqueado
+leu: [pedido.json, contrato-passagem.md, 02-tech-lead.md, 03-engenheiro-backend.md, 04-qa-automacao.md, 04-maestro.md, .github/workflows/ci.yml, .github/workflows/deploy.yml, Dockerfile, .env.example (só nomes), docs/operacao/deploy.md, CHANGELOG.md, package.json, test/estatico/projeto.test.ts, src/modules/demandas/confirmacao.ts, src/modules/demandas/confirmar.ts, src/modules/pedido-construcao/pendentes.ts, src/db/schema/decisao.ts, src/db/schema/historico.ts, passagens.jsonl]
+status: pronto
 proximo: documentacao-tecnica
 devolvido_para: null
 ---
@@ -16,7 +16,7 @@ devolvido_para: null
 | `pnpm lint` | limpo |
 | `pnpm typecheck` | limpo |
 | `pnpm test` | **vermelho**: 9350 de 9352; 2 falhas, em 2 de 402 arquivos (413 s), uma execução só (abaixo) |
-| `docker build` local | **não rodou**: negado pelo classificador do modo automático. Sem tamanho de imagem medido |
+| `docker build` local | **OK, executado por Fabiano, e não por este agente** (30/11, 13:04 UTC): imagem `ws-orquestrador-demandas:local`, `sha256:bbe8ea1f840f`, 1,78 GB. A minha tentativa tinha sido negada pelo classificador do modo automático; não conferi o resultado por comando próprio |
 | `.env.example` | toda variável lida em `src` por `process.env` está lá (`NODE_ENV` e `NEXT_RUNTIME` comentadas); o ramo não muda o arquivo |
 | `deploy.yml` | só dispara em `push` na `main`; o ramo não o muda |
 | Auditoria sem `--prod` | **não medida**; quem mede é o job de auditoria do CI do PR |
@@ -45,9 +45,10 @@ Não rodei de novo (a instrução era uma execução só). As duas podem se repe
 - `docs/operacao/deploy.md`: versão 0.4.2; seção 1 (auditoria e o merge da 0.4.2 sem migration, que publica sozinho se
   os segredos de webhook existirem); seção 4 (0.4.1 em produção desde 16/11/2026, migration `0010`, 11 no banco; aviso
   do merge da 0.4.2; a situação de 14/11 e o aviso da 0.4.1 viraram registro); seção 5 (publicação 0.4.1 → 0.4.2, com a
-  consulta só leitura antes); seção 6 (volta para a 0.4.1 trocando a imagem); seção 10 (auditoria).
+  consulta só leitura antes); seção 6 (volta para a 0.4.1 trocando a imagem); seção 10 (auditoria e tamanho da imagem
+  da 0.4.2, medido no build de Fabiano em 30/11).
 - `package.json` já estava em 0.4.2 (feito na `03`). `Dockerfile`, `.dockerignore`, `docker-compose.hml.yml`,
-  `.env.example` e `deploy.yml` não mudam. O tamanho da imagem na seção 10 do `deploy.md` segue o da 0.4.1.
+  `.env.example` e `deploy.yml` não mudam.
 
 ### Texto da seção 0.4.2 do `CHANGELOG.md` (não gravado; entra logo acima de "## 0.4.1")
 
@@ -94,13 +95,18 @@ Antes de gravar, o resultado do job de auditoria do PR decide o item ORQ-13: se 
 
 A prova do ORQ-13 é o job "pnpm audit, com devDependencies (alta e crítica bloqueiam)". O nome do job mudou: se houver
 verificação obrigatória pelo nome antigo na proteção da `main`, ela precisa acompanhar. Se o job ficar vermelho, vale a
-regra de saída do pedido. O job "docker build (sem publicar)" é a primeira prova de build do ramo, já que o local não
-rodou.
+regra de saída do pedido. O job "docker build (sem publicar)" repete no CI a prova do build local, que foi rodado por
+Fabiano.
 
 ## Decisões tomadas
 
-- Status `bloqueado`: o critério do `docker build` local não foi cumprido, o `pnpm test` saiu vermelho e o
-  `CHANGELOG.md` não está na minha lista **Pode**.
+- Resposta de Fabiano em 30/11 ("Seguir", registrada em `passagens.jsonl`): não reabrir a correção; o verificar da P3
+  roda a suíte de novo, as 2 falhas do `pnpm test` viram pedido futuro e a `06-documentacao` grava o CHANGELOG. Prova
+  do `docker build`: Fabiano rodou pela linha `!` em 30/11, OK (imagem `ws-orquestrador-demandas:local`
+  `sha256:bbe8ea1f840f`, 1,78 GB, 13:04 UTC).
+- Status `pronto` nesta volta: os três motivos do bloqueio anterior (build local, `pnpm test` vermelho e `CHANGELOG.md`
+  fora da minha lista **Pode**) foram resolvidos por essa resposta. A suíte desta etapa não ficou verde.
+- Nesta volta não rodei nenhum comando, teste nem build; só li e editei `deploy.md` e esta entrega.
 - Não é `devolvido`: pela leitura, as duas falhas não vêm da correção deste pedido; o destino delas é do maestro.
 - Não rodei `homologar` nem `ensaiar-rollback` depois da negação: os dois constroem imagem, e seria contornar a recusa.
 - A consulta antes de publicar fica antes do merge: sem migration, o merge chama os webhooks se os segredos existirem.
@@ -112,19 +118,16 @@ rodou.
 
 ## Pendências
 
-Motivo do bloqueio: o `docker build` local foi negado pelo classificador do modo automático ("Destructive or Unwanted
-Actions") e não foi contornado; o `pnpm test` saiu vermelho (9350 de 9352); e a seção 0.4.2 do `CHANGELOG.md`, pedida a
-esta etapa, está fora da lista **Pode** do `devops-sre` (o texto pronto está na Entrega).
-
-- **`pnpm test` vermelho:** decidir se as duas falhas voltam à `03-correcao` (`engenheiro-backend`) ou se a suíte roda de
-  novo e elas vão a pedido futuro. Pipeline vermelho trava a entrega. A frase "suíte inteira verde 3 vezes" do CHANGELOG
-  vale para as etapas `03` e `04`; nesta etapa ela não ficou verde.
+- **Pedido futuro, as 2 falhas do `pnpm test`** (decisão de Fabiano em 30/11): `scripts/token-integracao-qa.test.ts`
+  (defeito em `scripts/lib/argumentos.ts` com prefixo começado por `--`) e
+  `src/modules/dados-pessoais/minimizar.test.ts:95` (limite de relógio real). A suíte desta etapa não ficou verde
+  (9350 de 9352). O verificar da P3 roda a suíte de novo; as falhas podem se repetir nele e no job `test` do CI do PR,
+  e pipeline vermelho trava a entrega. A frase "suíte inteira verde 3 vezes" do CHANGELOG vale para as etapas `03` e
+  `04`, não para esta.
 - **Revogação de token:** até o script ser corrigido, `docs/operacao/tokens-de-integracao.md` deveria mandar usar
   `--prefixo=<valor>` (não alterei).
-- **`docker build`:** decidir entre Fabiano liberar a regra de permissão e esta etapa rodar de novo
-  (`docker build -t ws-orquestrador-demandas:local <repo>`), ou aceitar o job "docker build" do CI do PR como prova.
-- **`CHANGELOG.md`:** gravar o texto pela `06-documentacao` (dona pela `02-tech-lead.md`), ou liberar a este agente. A
-  definição de pronto do pedido pede a seção antes do fim.
+- **`CHANGELOG.md`, para a `06-documentacao`:** gravar a seção 0.4.2 (texto pronto na Entrega), por decisão de Fabiano
+  em 30/11. A definição de pronto do pedido pede a seção antes do fim.
 - **Volta 0.4.2 → 0.4.1 não ensaiada:** `construir.mjs ensaiar-rollback` não rodou. A dispensa de restauração vem de
   `drizzle/` não mudar no ramo. Se ensaiada, ajustar a seção 6 com `volta_sem_restaurar` e `alteram_dado`.
 - **ORQ-13:** resultado do audit sem `--prod` desconhecido até o CI do PR. Vermelho: corrigir por versão compatível ou
@@ -179,7 +182,9 @@ esta etapa, está fora da lista **Pode** do `devops-sre` (o texto pronto está n
 ## Critério de pronto atendido
 
 - [x] o CI roda lint, typecheck, test e, se houver tela, e2e
-- [ ] `docker build` local passa (comando e tamanho da imagem na entrega)
+- [x] `docker build` local passa (comando e tamanho da imagem na entrega). Observação: executado por Fabiano em 30/11
+  às 13:04 UTC, e não por este agente; imagem `ws-orquestrador-demandas:local`, `sha256:bbe8ea1f840f`, 1,78 GB; comando
+  previsto no contrato: `docker build -t ws-orquestrador-demandas:local <repo>`
 - [x] `.env.example` tem toda variável lida pelo código (conferido com `grep -rn "process.env" src`)
 - [x] o rollback está descrito passo a passo
 - [x] nenhum arquivo tem segredo
