@@ -295,6 +295,12 @@ const PISO: Readonly<Record<string, number>> = {
   // enquanto aberta, e a reserva de foco em "Menu" só é escrita e lida onde deve): contado no fim da tarefa.
   'src/components/casca/voltar.test.ts': 24,
   'e2e/casca-voltar.spec.ts': 28,
+  // 06-T04-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; GS-07, GS-09; CA-01.2, CA-01.5, CA-03.2, CA-03.3, CA-05.2: o
+  // ouvinte só de popstate e sem repassar o evento, a reserva em toda combinação de caminhos, a ligação gaveta, foco e
+  // cabeçalho pela fonte, o CA-05.2 de fato pelo voltar, o "Saindo…" que atravessa voltar e avanço, o histórico sem
+  // entrada nova, a reserva que não sobra e o computador como na 0.4.2): contado no fim da etapa.
+  'src/components/casca/voltar-qa.test.ts': 21,
+  'e2e/casca-voltar-qa.spec.ts': 70,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 
