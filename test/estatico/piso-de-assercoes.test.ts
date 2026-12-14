@@ -275,7 +275,7 @@ const PISO: Readonly<Record<string, number>> = {
   // T02 do DEC-DEM-20261214-0021-v1 (GS-01 a GS-03, GS-05, GS-06, GS-10): contado no fim da tarefa.
   'test/estatico/casca.test.ts': 32,
   'src/components/casca/sair.test.ts': 63,
-  'src/components/casca/aviso-do-sair.test.ts': 16,
+  'src/components/casca/aviso-do-sair.test.ts': 22,
   'e2e/casca-sair-falha.spec.ts': 23,
   'e2e/casca-sair-estado.spec.ts': 23,
   // 06-T02-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; B-4, GS-01, GS-02, GS-05, GS-06, GS-10, CA-03.6: conduzirSaida
@@ -283,6 +283,9 @@ const PISO: Readonly<Record<string, number>> = {
   // gaveta durante o "Saindo…"): contado no fim da etapa.
   'src/components/casca/sair-casca-qa.test.ts': 76,
   'e2e/casca-sair-estado-qa.spec.ts': 28,
+  // T03 do DEC-DEM-20261214-0021-v1 (GS-05, GS-11; RF-04: "Fechar aviso", foco, folga de 12rem e anel do claro): contado
+  // no fim da tarefa. O aviso-do-sair.test.ts sobe de 16 para 22.
+  'e2e/casca-aviso-do-sair.spec.ts': 34,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 

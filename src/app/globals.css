@@ -71,6 +71,20 @@
     --cor-foco: var(--color-branco);
   }
 
+  /* 0.5.0 (03, 6.4 do DEC-DEM-20261214-0021-v1): a caixa clara do aviso do Sair fica dentro da superfície marinho; o
+     anel volta à cor do claro, porque o branco não chega a 3:1 sobre erro-fundo. */
+  .superficie-clara {
+    --cor-foco: var(--color-acao-escura);
+  }
+
+  /* 0.5.0 (03, 3.1): com o aviso do Sair na barra do celular, a barra cresce, e a folga do topo acompanha (WCAG 2.4.11).
+     Sem script: o atributo só existe na caixa do aviso visível no cabeçalho. */
+  @media (width < 768px) {
+    :root:has([data-aviso-do-sair='cabecalho']) {
+      --altura-cabecalho: 12rem;
+    }
+  }
+
   html {
     font-family: var(--font-sans);
     font-size: 16px;

@@ -57,3 +57,35 @@ describe('AvisoDoSair (ADR-44)', () => {
     expect(fonte).not.toMatch(/dangerouslySetInnerHTML|innerHTML|style=\{|\.style\b|console\./);
   });
 });
+
+// T03 do DEC-DEM-20261214-0021-v1 (03, C4; CA-04.4; D-08, D-09): "Fechar aviso" fora da região, o anel do claro na
+// caixa e a folga do topo de 12rem com o aviso na barra do celular.
+describe('"Fechar aviso" (T03; 03, C4; CA-04.4)', () => {
+  it('com o aviso: um botão irmão da região, fora dela, com o nome "Fechar aviso" e o ícone fora da leitura', () => {
+    const s = html(aplicar('iniciou', 'falhou'), 'cabecalho', 'cabecalho');
+    expect(s).toMatch(/<div role="status"[^>]*>[^<]*<\/div><button type="button" aria-label="Fechar aviso"[^>]*><svg[^>]*aria-hidden="true"/);
+    expect(s).toMatch(/<button[^>]*class="[^"]*\bmin-h-11\b[^"]*\bmin-w-11\b/);
+    expect(s).toMatch(/data-aviso-do-sair="cabecalho" class="[^"]*\bsuperficie-clara\b/);
+  });
+
+  it('sem o aviso (saindo, inativo ou fechado), nada de "Fechar aviso"', () => {
+    for (const [e, local, ativo] of [
+      [aplicar('iniciou'), 'cabecalho', 'cabecalho'],
+      [aplicar('iniciou', 'falhou'), 'cabecalho', 'gaveta'],
+      [aplicar('iniciou', 'falhou', 'fechouAviso'), 'gaveta', 'gaveta'],
+    ] as const)
+      expect(html(e, local, ativo)).not.toContain(TEXTOS_SAIR.fecharAviso);
+  });
+});
+
+describe('globals.css: anel de foco na caixa clara e folga do topo com o aviso (03, 3.1 e 6.4; D-09)', () => {
+  const css = readFileSync(fileURLToPath(new URL('../../app/globals.css', import.meta.url)), 'utf8');
+
+  it('.superficie-clara volta o anel a acao-escura, sem cor nova', () => {
+    expect(css).toMatch(/\.superficie-clara\s*\{\s*--cor-foco:\s*var\(--color-acao-escura\);\s*\}/);
+  });
+
+  it('abaixo de 768 px, com o aviso no cabeçalho, a folga do topo passa a 12rem', () => {
+    expect(css).toMatch(/@media \(width < 768px\)\s*\{\s*:root:has\(\[data-aviso-do-sair='cabecalho'\]\)\s*\{\s*--altura-cabecalho:\s*12rem;\s*\}\s*\}/);
+  });
+});
