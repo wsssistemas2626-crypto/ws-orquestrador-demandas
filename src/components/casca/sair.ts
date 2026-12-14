@@ -1,7 +1,7 @@
 // A decisão do "Sair" (0.4.2, ORQ-06 do DEC-DEM-20261130-0020-v1), fora do componente para ter teste sem DOM. O sair só
 // deu certo quando a chamada devolveu um objeto sem erro. Erro devolvido (429 do limite, 5xx), exceção (rede fora) ou
 // resposta fora do formato contam como falha: a sessão pode continuar aberta no servidor, e a tela não finge que saiu.
-// Nada daqui lê sessão, cookie nem rota (CV-16): quem encerra é a função que o BotaoSair passa.
+// Nada daqui lê sessão, cookie nem rota (CV-16): quem encerra é a função que o useSair passa.
 // 0.5.0 (B-4 do DEC-DEM-20261214-0021-v1): o estado do Sair (parado, saindo, falhou) vira um redutor puro, dono da casca.
 export type ResultadoDoSair = 'saiu' | 'falhou';
 
@@ -76,4 +76,30 @@ export function conteudoDaRegiao(estado: EstadoDoSair, local: LocalDoAviso, loca
 // tem esse botão, a "Menu". Nunca ao body (CA-04.2).
 export function destinoAoFecharAviso(local: LocalDoAviso, botaoSairVisivel: boolean): 'botaoSair' | 'menu' {
   return local === 'gaveta' || botaoSairVisivel ? 'botaoSair' : 'menu';
+}
+
+// T02 do DEC-DEM-20261214-0021-v1 (D-06): o que o CabecalhoPainel repassa às duas áreas.
+export type ControleDoSair = { estado: EstadoDoSair; sair: () => void; fecharAviso: () => void };
+
+// A condução da saída, com os passos injetados para ter teste sem DOM: um encerramento por vez (GS-10); /entrar só
+// com 'saiu' (GS-01); na falha, a guarda solta e o redutor recebe `falhou`. Com 'saiu', a guarda fica ligada: a casca
+// está saindo da tela.
+export type PassosDaSaida = {
+  emAndamento: { current: boolean };
+  despachar: (evento: EventoDoSair) => void;
+  encerrar: () => Promise<unknown>;
+  irParaEntrar: () => void;
+};
+
+export async function conduzirSaida(passos: PassosDaSaida): Promise<void> {
+  if (passos.emAndamento.current) return;
+  passos.emAndamento.current = true;
+  passos.despachar({ tipo: 'iniciou' });
+  const resultado = await tentarSair(passos.encerrar);
+  if (resultado === 'saiu') {
+    passos.irParaEntrar();
+    return;
+  }
+  passos.emAndamento.current = false;
+  passos.despachar({ tipo: 'falhou' });
 }

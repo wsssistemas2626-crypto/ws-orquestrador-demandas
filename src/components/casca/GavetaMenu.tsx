@@ -9,12 +9,16 @@
 // "Fechar menu", clique no véu e o item da tela atual, com o foco de volta em "Menu"; item de outra tela fecha sem
 // devolver o foco (o FocoNaTrocaDeTela o põe no h1 da tela nova); a janela que passa a 768 px fecha e põe o foco no
 // main. Enquanto aberta, a página atrás não rola (classe `gaveta-aberta` no html, por classList).
+//
+// 0.5.0: o estado do Sair é da casca (CabecalhoPainel); a gaveta só o mostra (ADR-43, ADR-44).
 import { useEffect, useRef, type RefObject } from 'react';
 import { Botao } from '../Botao';
 import { MarcaWs } from '../marca/MarcaWs';
+import { AvisoDoSair } from './AvisoDoSair';
 import { BotaoSair } from './BotaoSair';
 import { focaveisEm, proximoIndiceCircular } from './foco';
 import { Icone, ItensDoMenu } from './ItensDoMenu';
+import type { ControleDoSair, LocalDoAviso } from './sair';
 
 export const ID_GAVETA = 'gaveta-menu';
 const ID_FECHAR = 'gaveta-menu-fechar';
@@ -30,10 +34,13 @@ type Props = {
   conta: string;
   botaoMenu: RefObject<HTMLButtonElement | null>;
   aoFechar: () => void;
+  controleDoSair: ControleDoSair;
+  localAtivoDoAviso: LocalDoAviso;
 };
 
-export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar }: Props) {
+export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, controleDoSair, localAtivoDoAviso }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const botaoSair = useRef<HTMLButtonElement>(null);
   const destino = useRef<Destino>('menu');
   // O aoFechar mais novo, sem refazer os ouvintes do <dialog> a cada renderização.
   const aoFecharAtual = useRef(aoFechar);
@@ -136,7 +143,16 @@ export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar }: Prop
           </nav>
           <div className="mt-auto flex flex-col gap-3 border-t border-marinho-luz pt-4">
             <p className="text-sm text-texto-claro">{conta}</p>
-            <BotaoSair className="w-full" />
+            <AvisoDoSair
+              estado={controleDoSair.estado}
+              local="gaveta"
+              localAtivo={localAtivoDoAviso}
+              aoFechar={() => {
+                botaoSair.current?.focus();
+                controleDoSair.fecharAviso();
+              }}
+            />
+            <BotaoSair estado={controleDoSair.estado} aoSair={controleDoSair.sair} refDoBotao={botaoSair} className="w-full" />
           </div>
         </div>
       ) : null}

@@ -1,6 +1,6 @@
 // DEC-DEM-20261130-0020-v1, 04-regressao, ORQ-06: o "Sair" que falha não finge que saiu. Na casca (1280 × 720) e na
 // gaveta (390 × 844), com o POST /api/auth/sign-out respondendo 429, 500 ou sem rede (interceptado no navegador: nada
-// chega ao servidor), a tela fica onde está, avisa com role="alert" que a sessão pode continuar aberta, põe o foco em
+// chega ao servidor), a tela fica onde está, avisa com role="status" que a sessão pode continuar aberta, põe o foco em
 // "Tentar sair de novo" e a sessão segue valendo na API. Com a resposta de volta ao normal, a nova tentativa, pelo
 // teclado, encerra a sessão e vai a /entrar. Na 0.4.1, o `finally` do BotaoSair levava a /entrar nos três casos. O
 // caminho feliz direto está em casca.spec.ts (CA-03.5 e CV-16).
@@ -28,10 +28,11 @@ const cookiesDeSessao = async (page: Page) => (await page.context().cookies()).f
 
 // O estado depois de uma falha: aviso anunciado, botão novo com o foco, a mesma tela e a sessão viva no servidor.
 async function conferirFalha(page: Page, area: Locator): Promise<void> {
-  const aviso = area.getByRole('alert');
+  const aviso = area.getByRole('status');
   await expect(aviso).toHaveCount(1);
   await expect(aviso).toHaveText(AVISO);
   await expect(aviso).toBeVisible();
+  await expect(page.getByText(AVISO)).toHaveCount(1);
   const deNovo = area.getByRole('button', { name: 'Tentar sair de novo', exact: true });
   await expect(deNovo).toBeEnabled();
   await expect(deNovo).toBeFocused();
@@ -56,11 +57,11 @@ async function sairComFalha(page: Page, area: Locator, falha: (rota: Route) => P
     await falha(rota);
   });
 
-  await expect(area.getByRole('alert')).toHaveCount(0);
+  await expect(area.getByRole('status')).toHaveCount(0);
   await area.getByRole('button', { name: 'Sair', exact: true }).click();
   // Enquanto a resposta não volta: "Saindo…", desabilitado, sem aviso e sem sair da tela.
   await expect(area.getByRole('button', { name: 'Saindo…' })).toBeDisabled();
-  await expect(area.getByRole('alert')).toHaveCount(0);
+  await expect(area.getByText(AVISO)).toHaveCount(0);
   liberar();
 
   await conferirFalha(page, area);
@@ -69,7 +70,7 @@ async function sairComFalha(page: Page, area: Locator, falha: (rota: Route) => P
 
   // O aviso e o botão ficam dentro da área (menu lateral de 248 px ou gaveta), sem corte lateral.
   const caixaDaArea = await area.boundingBox();
-  for (const elemento of [area.getByRole('alert'), area.getByRole('button', { name: 'Tentar sair de novo' })]) {
+  for (const elemento of [area.getByRole('status'), area.getByRole('button', { name: 'Tentar sair de novo' })]) {
     const caixa = await elemento.boundingBox();
     expect(caixa?.x ?? -1).toBeGreaterThanOrEqual(caixaDaArea?.x ?? 0);
     expect((caixa?.x ?? 0) + (caixa?.width ?? Number.POSITIVE_INFINITY)).toBeLessThanOrEqual((caixaDaArea?.x ?? 0) + (caixaDaArea?.width ?? 0));

@@ -272,6 +272,12 @@ const PISO: Readonly<Record<string, number>> = {
   // 06-T01-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; GS-01, GS-06, GS-10, GS-11 e CA-03.6: todo estado alcançável
   // do redutor do Sair contra as regras, com mutantes; textos do T-03 lidos da 03): contado no fim da etapa.
   'src/components/casca/sair-qa.test.ts': 28,
+  // T02 do DEC-DEM-20261214-0021-v1 (GS-01 a GS-03, GS-05, GS-06, GS-10): contado no fim da tarefa.
+  'test/estatico/casca.test.ts': 32,
+  'src/components/casca/sair.test.ts': 63,
+  'src/components/casca/aviso-do-sair.test.ts': 16,
+  'e2e/casca-sair-falha.spec.ts': 23,
+  'e2e/casca-sair-estado.spec.ts': 23,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 

@@ -11,6 +11,7 @@ import {
   ESTADO_INICIAL_DO_SAIR,
   TEXTOS_SAIR,
   avisoVisivel,
+  conduzirSaida,
   conteudoDaRegiao,
   destinoAoFecharAviso,
   localAtivoDoAviso,
@@ -21,6 +22,7 @@ import {
   type EstadoDoSair,
   type EventoDoSair,
   type LocalDoAviso,
+  type PassosDaSaida,
 } from './sair';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: () => undefined, refresh: () => undefined }) }));
@@ -177,27 +179,107 @@ describe('derivados do estado do Sair', () => {
   });
 });
 
-describe('BotaoSair.tsx', () => {
-  const semComentario = (fonte: string) => fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  const fonte = semComentario(readFileSync(fileURLToPath(new URL('./BotaoSair.tsx', import.meta.url)), 'utf8'));
+// T02 do DEC-DEM-20261214-0021-v1 (D-06): a condução da saída, com os passos injetados, sem DOM.
+function passos(encerrar: () => Promise<unknown>) {
+  const eventos: EventoDoSair['tipo'][] = [];
+  const idas: string[] = [];
+  const p: PassosDaSaida = {
+    emAndamento: { current: false },
+    despachar: (e) => eventos.push(e.tipo),
+    encerrar,
+    irParaEntrar: () => idas.push('/entrar'),
+  };
+  return { p, eventos, idas };
+}
 
-  it('antes de qualquer tentativa: só o botão "Sair", sem aviso', () => {
-    const html = renderToStaticMarkup(createElement(BotaoSair, { className: 'w-full' }));
-    expect(html).toMatch(/^<button type="button"[^>]*>Sair<\/button>$/);
-    expect(html).not.toContain('role="alert"');
-    expect(html).not.toContain(TEXTOS_SAIR.falhou);
+describe('conduzirSaida (GS-01, GS-10)', () => {
+  it('sucesso: iniciou e /entrar, sem falhou; a guarda fica ligada (a casca sai da tela)', async () => {
+    const { p, eventos, idas } = passos(async () => ({ data: { success: true }, error: null }));
+    await conduzirSaida(p);
+    expect(eventos).toEqual(['iniciou']);
+    expect(idas).toEqual(['/entrar']);
+    expect(p.emAndamento.current).toBe(true);
   });
 
-  it('não navega em `finally`: /entrar só no ramo em que o sair deu certo', () => {
+  it.each<[string, () => Promise<unknown>]>([
+    ['429', async () => ({ data: null, error: { status: 429 } })],
+    ['500', async () => ({ data: null, error: { status: 500 } })],
+    ['rede fora', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['resposta fora do formato', async () => null],
+  ])('falha (%s): iniciou e falhou, nunca /entrar (GS-01)', async (_nome, encerrar) => {
+    const { p, eventos, idas } = passos(encerrar);
+    await conduzirSaida(p);
+    expect(eventos).toEqual(['iniciou', 'falhou']);
+    expect(idas).toEqual([]);
+    expect(p.emAndamento.current).toBe(false);
+  });
+
+  it('segunda chamada com a primeira em curso: um só encerrar e um só iniciou (GS-10)', async () => {
+    let soltar: (v: unknown) => void = () => undefined;
+    const encerrar = vi.fn(() => new Promise<unknown>((r) => (soltar = r)));
+    const { p, eventos } = passos(encerrar);
+    const primeira = conduzirSaida(p);
+    const segunda = conduzirSaida(p);
+    expect(encerrar).toHaveBeenCalledTimes(1);
+    soltar({ data: null, error: { status: 500 } });
+    await Promise.all([primeira, segunda]);
+    expect(eventos).toEqual(['iniciou', 'falhou']);
+  });
+
+  it('depois de uma falha, a nova tentativa encerra de novo', async () => {
+    const encerrar = vi.fn(async () => ({ data: null, error: { status: 500 } }));
+    const { p, eventos } = passos(encerrar);
+    await conduzirSaida(p);
+    await conduzirSaida(p);
+    expect(encerrar).toHaveBeenCalledTimes(2);
+    expect(eventos).toEqual(['iniciou', 'falhou', 'iniciou', 'falhou']);
+  });
+});
+
+const semComentario = (fonte: string) => fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const fonteDe = (arquivo: string) => semComentario(readFileSync(fileURLToPath(new URL(arquivo, import.meta.url)), 'utf8'));
+
+describe('useSair.ts: o único lugar que encerra e navega (GS-01, GS-02)', () => {
+  const fonte = fonteDe('./useSair.ts');
+
+  it('não navega em `finally`: /entrar uma vez, só no passo irParaEntrar, que conduzirSaida chama só com "saiu"', () => {
     expect(fonte).not.toMatch(/\bfinally\b/);
     expect(fonte.match(/router\.replace\(/g)).toHaveLength(1);
-    expect(fonte).toMatch(/if \(resultado === 'saiu'\) \{\s*router\.replace\('\/entrar'\);\s*router\.refresh\(\);\s*return;\s*\}/);
+    expect(fonte).toMatch(/irParaEntrar: \(\) => \{\s*router\.replace\('\/entrar'\);\s*router\.refresh\(\);\s*\}/);
   });
 
-  it('a decisão vem de tentarSair, e a falha vira o aviso com anúncio (role="alert") e o foco no botão', () => {
-    expect(fonte).toMatch(/await tentarSair\(/);
-    expect(fonte).toMatch(/<Alerta tipo="erro" envio>\s*\{TEXTOS_SAIR\.falhou\}\s*<\/Alerta>/);
-    expect(fonte).toMatch(/botao\.current\?\.focus\(\)/);
-    expect(fonte).toMatch(/TEXTOS_SAIR\.deNovo/);
+  it('a decisão é de conduzirSaida (tentarSair); o estado é o redutor puro; o encerramento é o do Better Auth', () => {
+    expect(fonte).toMatch(/conduzirSaida\(\{/);
+    expect(fonte).toMatch(/useReducer\(proximoEstadoDoSair, ESTADO_INICIAL_DO_SAIR\)/);
+    expect(fonte).toMatch(/encerrar: async \(\) => \{\s*return await authClient\(\)\.signOut\(\);\s*\}/);
+    expect(fonte).not.toMatch(/\bconsole\./);
+  });
+});
+
+describe('BotaoSair.tsx: só apresentação (ADR-43)', () => {
+  const fonte = fonteDe('./BotaoSair.tsx');
+  const html = (estado: EstadoDoSair) =>
+    renderToStaticMarkup(createElement(BotaoSair, { estado, aoSair: () => undefined, refDoBotao: { current: null }, className: 'w-full' }));
+
+  it('antes de qualquer tentativa: só o botão "Sair", sem aviso', () => {
+    const s = html(ESTADO_INICIAL_DO_SAIR);
+    expect(s).toMatch(/^<button type="button"[^>]*>Sair<\/button>$/);
+    expect(s).not.toContain('role=');
+    expect(s).not.toContain(TEXTOS_SAIR.falhou);
+  });
+
+  it('saindo: "Saindo…" desabilitado; depois de uma falha, "Tentar sair de novo" habilitado, também com o aviso fechado', () => {
+    expect(html(aplicar('iniciou'))).toMatch(/^<button type="button" disabled=""[^>]*>Saindo…<\/button>$/);
+    expect(html(aplicar('iniciou', 'falhou'))).toMatch(/^<button type="button"(?![^>]*disabled="")[^>]*>Tentar sair de novo<\/button>$/);
+    expect(html(aplicar('iniciou', 'falhou', 'fechouAviso'))).toMatch(/>Tentar sair de novo<\/button>$/);
+  });
+
+  it('não encerra, não navega, não decide, não guarda estado e não mostra aviso', () => {
+    expect(fonte).not.toMatch(/\bsignOut\b|\btentarSair\b|\bconduzirSaida\b|\buseRouter\b|\buseState\b|\buseReducer\b|<Alerta\b|<AvisoDoSair\b/);
+  });
+
+  it('o foco depois da falha: só um pedido novo, e só se o botão está visível (03, 2.2; CA-03.5)', () => {
+    expect(fonte).toMatch(/if \(estado\.pedidoDeFoco === pedidoVisto\.current\) return;/);
+    expect(fonte).toMatch(/getClientRects\(\)\.length > 0/);
   });
 });
