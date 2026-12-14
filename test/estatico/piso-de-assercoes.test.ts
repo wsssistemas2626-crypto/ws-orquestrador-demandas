@@ -286,6 +286,11 @@ const PISO: Readonly<Record<string, number>> = {
   // T03 do DEC-DEM-20261214-0021-v1 (GS-05, GS-11; RF-04: "Fechar aviso", foco, folga de 12rem e anel do claro): contado
   // no fim da tarefa. O aviso-do-sair.test.ts sobe de 16 para 22.
   'e2e/casca-aviso-do-sair.spec.ts': 34,
+  // 06-T03-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; CA-04.1, CA-04.3, CA-04.4, GS-05, GS-11: o anel de "Fechar
+  // aviso" pelo efeito nos três lugares, a folga pelo scroll-padding-top, o aviso que atravessa a troca de tela pela
+  // gaveta, a segunda falha na gaveta e o aviso que volta depois de fechado): contado no fim da etapa.
+  'src/components/casca/aviso-do-sair-qa.test.ts': 16,
+  'e2e/casca-aviso-do-sair-qa.spec.ts': 46,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 
