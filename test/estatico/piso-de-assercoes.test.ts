@@ -306,6 +306,10 @@ const PISO: Readonly<Record<string, number>> = {
   'src/components/dados-da-demanda.test.ts': 70,
   'src/components/dados-do-pedido.test.ts': 41,
   'src/lib/auth-cliente.test.ts': 25,
+  // 06-T05-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; CA-08.2, CA-08.4, GS-12, GS-13: as chaves das constantes
+  // tocadas, os 409 revistos na tela com o prefixo, nenhum texto revisto com id, nome ou e-mail, o texto do 429 só no 429
+  // e com o prazo do bloqueio real): contado no fim da etapa.
+  'src/components/textos-0021-qa.test.ts': 27,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 
