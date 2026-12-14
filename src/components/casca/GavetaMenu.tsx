@@ -10,7 +10,8 @@
 // devolver o foco (o FocoNaTrocaDeTela o põe no h1 da tela nova); a janela que passa a 768 px fecha e põe o foco no
 // main. Enquanto aberta, a página atrás não rola (classe `gaveta-aberta` no html, por classList).
 //
-// 0.5.0: o estado do Sair é da casca (CabecalhoPainel); a gaveta só o mostra (ADR-43, ADR-44).
+// 0.5.0: o estado do Sair é da casca (CabecalhoPainel); a gaveta só o mostra (ADR-43, ADR-44). Fecha também na volta ou
+// no avanço do histórico (R-03), sem pushState (ADR-41, ADR-42).
 import { useEffect, useRef, type RefObject } from 'react';
 import { Botao } from '../Botao';
 import { MarcaWs } from '../marca/MarcaWs';
@@ -19,6 +20,7 @@ import { BotaoSair } from './BotaoSair';
 import { focaveisEm, proximoIndiceCircular } from './foco';
 import { Icone, ItensDoMenu } from './ItensDoMenu';
 import type { ControleDoSair, LocalDoAviso } from './sair';
+import { ouvirVoltar, reservaDoVoltar } from './voltar';
 
 export const ID_GAVETA = 'gaveta-menu';
 const ID_FECHAR = 'gaveta-menu-fechar';
@@ -36,9 +38,10 @@ type Props = {
   aoFechar: () => void;
   controleDoSair: ControleDoSair;
   localAtivoDoAviso: LocalDoAviso;
+  reservaDeFoco: RefObject<string | null>;
 };
 
-export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, controleDoSair, localAtivoDoAviso }: Props) {
+export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, controleDoSair, localAtivoDoAviso, reservaDeFoco }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const botaoSair = useRef<HTMLButtonElement>(null);
   const destino = useRef<Destino>('menu');
@@ -47,6 +50,11 @@ export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, contro
   useEffect(() => {
     aoFecharAtual.current = aoFechar;
   }, [aoFechar]);
+  // O caminho da tela que está à vista, para o ouvinte do voltar comparar com o endereço novo.
+  const caminhoAtual = useRef(caminho);
+  useEffect(() => {
+    caminhoAtual.current = caminho;
+  }, [caminho]);
 
   function fechar(d: Destino) {
     destino.current = d;
@@ -114,6 +122,20 @@ export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, contro
     mq.addEventListener('change', aoMudar);
     return () => mq.removeEventListener('change', aoMudar);
   }, [aberta]);
+
+  // R-03 (ADR-41): com a gaveta aberta, a página está inerte, e as únicas mudanças de endereço possíveis são o item da
+  // gaveta (que já fecha) e a travessia do histórico. Esta fecha pelo caminho de Esc e véu (evento close), com o foco
+  // em "Menu"; se o caminho mudou, reserva o foco para "Menu" (ADR-42), e o h1 da tela nova não o toma.
+  useEffect(() => {
+    const dialogo = ref.current;
+    if (!aberta || !dialogo) return;
+    return ouvirVoltar(window, () => {
+      if (!dialogo.open) return;
+      reservaDeFoco.current = reservaDoVoltar(caminhoAtual.current, window.location.pathname);
+      destino.current = 'menu';
+      dialogo.close();
+    });
+  }, [aberta, reservaDeFoco]);
 
   // Item da tela atual: fecha e devolve o foco a "Menu". Item de outra tela: fecha e deixa o foco para a tela nova.
   const aoEscolher = (href: string) => fechar(href === caminho ? 'menu' : 'nenhum');

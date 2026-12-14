@@ -30,6 +30,7 @@ const gavetaAberta = (caminho: string | null) =>
       aoFechar: () => undefined,
       controleDoSair: CONTROLE_PARADO,
       localAtivoDoAviso: 'gaveta',
+      reservaDeFoco: { current: null },
     }),
   );
 
@@ -113,6 +114,7 @@ describe('gaveta aberta (03, 3.3; D-09): conteúdo, ordem e marca sem link', () 
         aoFechar: () => undefined,
         controleDoSair: CONTROLE_PARADO,
         localAtivoDoAviso: 'gaveta',
+        reservaDeFoco: { current: null },
       }),
     );
     expect(s).not.toContain('<img');

@@ -48,6 +48,7 @@ describe('CV-16: a casca não decide acesso nem lê sessão no cliente', () => {
         'src/components/casca/foco.ts',
         'src/components/casca/navegacao.ts',
         'src/components/casca/useSair.ts',
+        'src/components/casca/voltar.ts',
       ]),
     );
   });

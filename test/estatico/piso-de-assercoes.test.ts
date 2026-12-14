@@ -291,6 +291,10 @@ const PISO: Readonly<Record<string, number>> = {
   // gaveta, a segunda falha na gaveta e o aviso que volta depois de fechado): contado no fim da etapa.
   'src/components/casca/aviso-do-sair-qa.test.ts': 16,
   'e2e/casca-aviso-do-sair-qa.spec.ts': 46,
+  // T04 do DEC-DEM-20261214-0021-v1 (R-03; GS-07, GS-08, GS-09: a gaveta fecha no voltar e no avançar pelo popstate, só
+  // enquanto aberta, e a reserva de foco em "Menu" só é escrita e lida onde deve): contado no fim da tarefa.
+  'src/components/casca/voltar.test.ts': 24,
+  'e2e/casca-voltar.spec.ts': 28,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 

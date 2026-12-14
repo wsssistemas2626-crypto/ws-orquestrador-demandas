@@ -35,13 +35,15 @@ export function CabecalhoPainel({ nome, papel }: Props) {
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const botaoMenu = useRef<HTMLButtonElement>(null);
   const botaoSairLateral = useRef<HTMLButtonElement>(null);
+  // R-03 (ADR-42): o caminho reservado pela gaveta que fechou no voltar; o FocoNaTrocaDeTela o consome.
+  const reservaDeFoco = useRef<string | null>(null);
   const controleDoSair = useSair();
   const localAtivo = localAtivoDoAviso(gavetaAberta);
   const conta = `${nome} (${ROTULO_PAPEL[papel]})`;
 
   return (
     <>
-      <FocoNaTrocaDeTela />
+      <FocoNaTrocaDeTela reservaDeFoco={reservaDeFoco} botaoMenu={botaoMenu} />
       <header className="superficie-escura sticky top-0 z-20 bg-marinho text-texto-claro md:flex md:h-screen md:w-54 md:shrink-0 md:flex-col md:overflow-y-auto xl:w-62">
         <div className="flex h-14 items-center gap-3 px-4 md:hidden">
           <button
@@ -84,7 +86,7 @@ export function CabecalhoPainel({ nome, papel }: Props) {
           <BotaoSair estado={controleDoSair.estado} aoSair={controleDoSair.sair} refDoBotao={botaoSairLateral} className="w-full" />
         </div>
       </header>
-      <GavetaMenu aberta={gavetaAberta} caminho={caminho} conta={conta} botaoMenu={botaoMenu} aoFechar={() => setGavetaAberta(false)} controleDoSair={controleDoSair} localAtivoDoAviso={localAtivo} />
+      <GavetaMenu aberta={gavetaAberta} caminho={caminho} conta={conta} botaoMenu={botaoMenu} aoFechar={() => setGavetaAberta(false)} controleDoSair={controleDoSair} localAtivoDoAviso={localAtivo} reservaDeFoco={reservaDeFoco} />
     </>
   );
 }
