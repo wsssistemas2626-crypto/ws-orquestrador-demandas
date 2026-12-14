@@ -1,0 +1,41 @@
+{
+  "pedido": "DEC-DEM-20261214-0021-v1",
+  "demanda": {
+    "id": "DEM-20261214-0021",
+    "tipo": "melhoria",
+    "titulo": "Orquestrador 0.5.0: navegação no celular e textos das telas (gaveta que fecha com o voltar, aviso de falha do Sair que não some, passada da ux-ui-design nos textos pendentes)",
+    "descricao": "Melhoria de interface do painel do Orquestrador, a partir do levantamento de débito técnico (ORQ-29/R-03, B-4 da revisão da 0.4.2 e ORQ-25). No celular, a gaveta do menu só fecha pelos próprios controles: com o gesto ou o botão de voltar do aparelho, o <dialog> fica aberto e a página não rola. Fechar a gaveta durante o 'Saindo…' descarta o aviso de falha do Sair. Os textos da T11 e das telas do cap. 08 do manual técnico aguardam a revisão da ux-ui-design desde a 0.2.0. É também o 2º pedido de medição do gancho do /construir (CA-P6-13): cadeia completa, com PR."
+  },
+  "especificacao": {
+    "id": "ESP-DEM-20261214-0021-v1",
+    "conteudo": "1. Gaveta (R-03, src/components/casca/GavetaMenu.tsx): a gaveta fecha quando o endereço muda, inclusive pelo gesto ou pelo botão de voltar do celular, e devolve o foco ao botão 'Menu'; a rolagem da página volta ao normal; a gaveta continua sendo o <dialog> nativo com showModal(), com o foco preso dentro dela enquanto aberta e Esc fechando, como hoje. 2. Sair (B-4): o estado do Sair (em andamento, falha) sai da gaveta e sobe para o cabeçalho do painel, para que fechar a gaveta durante o 'Saindo…' não descarte o aviso de falha; o aviso aparece no cabeçalho com role=status e some só quando a pessoa fecha ou tenta de novo; o comportamento do Sair no computador não muda. 3. Textos (ORQ-25): uma passada única da ux-ui-design por todos os textos pendentes da T11 e das telas listadas no cap. 08 do manual técnico, seguindo o manual de marca e a linha editorial (pt-BR, frases curtas, sem jargão); os textos aprovados entram no código e no cap. 08; nenhuma mudança de regra, de rota ou de dado. Fora do escopo: auth.ts e o limite do login (R-04/B-2), mudança de API, migration, fila, job, pacote de produção e variável de ambiente nova."
+  },
+  "risco": {
+    "id": "RSK-DEM-20261214-0021-v1",
+    "nivel": "baixo",
+    "conteudo": "Só interface e texto, sem rota, migration nem dado. Riscos: (a) quebrar a acessibilidade da gaveta (foco preso, Esc, leitor de tela) ao mexer no fechamento; (b) o aviso do Sair duplicar ou sumir no computador ao subir o estado; (c) texto novo que mude o sentido de uma regra (ex.: aprovação, 2FA, confirmação do Awave). Mitigações: axe sem violação em 1280 × 720 e 390 × 844 com a gaveta aberta e fechada; e2e do voltar e do Sair com falha simulada nos dois tamanhos; a revisão confere que nenhum texto muda regra, e o que mudar sentido vai a Fabiano."
+  },
+  "decisao": {
+    "id": "DEC-DEM-20261214-0021-v1",
+    "opcaoEscolhida": "Fazer numa 0.5.0 a gaveta que fecha com o voltar (R-03), o aviso de falha do Sair no cabeçalho (B-4) e a passada da ux-ui-design nos textos pendentes (ORQ-25), pela cadeia completa do /construir, servindo de 2º pedido de medição do gancho (CA-P6-13)",
+    "aprovadoPor": "cto",
+    "aprovadoEm": "2026-12-14"
+  },
+  "sistema_alvo": "ws-orquestrador-demandas",
+  "repositorio_destino": "wsssistemas2626-crypto/ws-orquestrador-demandas",
+  "criterios_aceite_preliminares": [
+    "No celular (390 × 844), com a gaveta aberta, o voltar do navegador fecha a gaveta, a página volta a rolar e o foco volta ao botão 'Menu'",
+    "Escolher um item da gaveta navega e fecha a gaveta; Esc continua fechando; o foco segue preso na gaveta aberta",
+    "Com o Sair falhando (resposta de erro simulada), fechar a gaveta durante o 'Saindo…' não some com o aviso: ele aparece no cabeçalho com role=status",
+    "No computador (1280 × 720), o Sair funciona como na 0.4.2",
+    "Os textos pendentes da T11 e das telas do cap. 08 estão revisados pela ux-ui-design, aplicados no código e no manual, sem mudança de regra",
+    "axe sem violação em todas as telas nos dois tamanhos, com a gaveta aberta e fechada"
+  ],
+  "definicao_de_pronto": [
+    "pnpm test, pnpm lint e pnpm typecheck verdes",
+    "pnpm test:e2e verde, com os casos novos do voltar e do Sair com falha",
+    "Versão 0.5.0 no package.json e seção 0.5.0 no CHANGELOG",
+    "Manual técnico (cap. 08) atualizado com os textos novos",
+    "PR com CI verde"
+  ]
+}
