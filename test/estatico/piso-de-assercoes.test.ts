@@ -269,6 +269,9 @@ const PISO: Readonly<Record<string, number>> = {
   'test/estatico/detalhe-vigente-qa.test.ts': 28,
   'src/app/(painel)/demandas/[id]/detalhe-vigente-banco-qa.test.ts': 50,
   'src/components/dados-das-etapas-arquivamento-qa.test.ts': 15,
+  // 06-T01-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; GS-01, GS-06, GS-10, GS-11 e CA-03.6: todo estado alcançável
+  // do redutor do Sair contra as regras, com mutantes; textos do T-03 lidos da 03): contado no fim da etapa.
+  'src/components/casca/sair-qa.test.ts': 28,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 
