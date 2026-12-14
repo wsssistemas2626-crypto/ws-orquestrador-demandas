@@ -12,8 +12,8 @@ import { abrirGaveta, entrarComo, expect, semViolacoes, test } from './apoio';
 const CELULAR = { width: 390, height: 844 } as const;
 const COMPUTADOR = { width: 1280, height: 720 } as const;
 const ROTA_DE_SAIDA = '**/api/auth/sign-out';
-// O texto fixo da 02-triagem, por extenso: o teste falha se ele mudar sem querer.
-const AVISO = 'Não foi possível sair. Sua sessão pode continuar aberta neste navegador. Tente de novo.';
+// O texto da 03 do DEC-DEM-20261214-0021-v1 (8.1, T-03), por extenso: o teste falha se ele mudar sem querer.
+const AVISO = 'Não foi possível sair. Sua sessão pode continuar aberta. Tente de novo pelo menu.';
 
 const responder = (status: number, message: string) => (rota: Route) =>
   rota.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ message }) });
