@@ -202,7 +202,10 @@ describe('PATCH /api/pacotes-decisao/:decId/decisao: aprovação', () => {
     await criarParecerRisco(deps, novaAutora(), demandaId, criarParecerRiscoSchema.parse({ riscoTecnicoNivel: 'alto', riscoOperacionalNivel: 'baixo', riscoJuridicoNivel: 'baixo' }));
     const r = await decidir(decId, APROVAR_A);
     expect(r.status).toBe(409);
-    expect(await r.json()).toEqual({ erro: 'conflito', mensagem: 'o pacote está desatualizado e não pode ser aprovado.' });
+    expect(await r.json()).toEqual({
+      erro: 'conflito',
+      mensagem: 'o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo.',
+    });
     await semMudanca(decId);
   });
 });

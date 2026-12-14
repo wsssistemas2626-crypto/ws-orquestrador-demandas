@@ -301,6 +301,11 @@ const PISO: Readonly<Record<string, number>> = {
   // entrada nova, a reserva que não sobra e o computador como na 0.4.2): contado no fim da etapa.
   'src/components/casca/voltar-qa.test.ts': 21,
   'e2e/casca-voltar-qa.spec.ts': 70,
+  // T05 do DEC-DEM-20261214-0021-v1 (GS-12 a GS-15): contado no fim da tarefa.
+  'src/components/textos-0021.test.ts': 18,
+  'src/components/dados-da-demanda.test.ts': 70,
+  'src/components/dados-do-pedido.test.ts': 41,
+  'src/lib/auth-cliente.test.ts': 25,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 

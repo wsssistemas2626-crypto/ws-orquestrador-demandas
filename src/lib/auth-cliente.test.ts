@@ -19,7 +19,7 @@ describe('textos da 03 (T01 e T02)', () => {
       seisDigitos: 'O código precisa ter 6 dígitos.',
       codigoInvalido: 'Código inválido ou expirado. Confira se o relógio do celular está certo e tente de novo.',
       recuperacaoInvalida: 'Código de recuperação inválido ou já usado.',
-      muitasTentativas: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+      muitasTentativas: 'Muitas tentativas. Por segurança, o acesso fica bloqueado por até 15 minutos. Espere e tente de novo.',
       tempoAcabou: 'O tempo para digitar o código acabou. Entre de novo.',
     });
   });
@@ -29,7 +29,7 @@ describe('textos da 03 (T01 e T02)', () => {
       senhaIncorreta: 'Senha incorreta.',
       codigoInvalido: 'Código inválido. Confira se o relógio do celular está certo e digite o código atual.',
       marqueQueGuardou: 'Marque que guardou os códigos para concluir.',
-      naoCopiou: 'Não foi possível copiar. Selecione os códigos e copie com Ctrl+C.',
+      naoCopiou: 'Não foi possível copiar. Selecione o texto e copie com Ctrl+C.',
       chaveCopiada: 'Chave copiada.',
       codigosCopiados: 'Códigos copiados.',
       ativada: 'Verificação em duas etapas ativada.',

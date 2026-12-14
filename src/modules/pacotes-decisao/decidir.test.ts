@@ -406,7 +406,10 @@ describe('registrarDecisao: decisão única e desatualizado', () => {
     await criarEspecificacao(deps, cto, demandaId, esp());
     const antes = await acoesDa(demandaId);
     const erro = await registrarDecisao(deps, cto, decId, aprovarA()).catch((e: unknown) => e);
-    expect(erro).toMatchObject({ codigo: 'conflito', mensagem: 'o pacote está desatualizado e não pode ser aprovado.' });
+    expect(erro).toMatchObject({
+      codigo: 'conflito',
+      mensagem: 'o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo.',
+    });
     expect((await obterPacoteDecisao(b.db, decId)).statusDecisao).toBe('pendente');
     expect(await aprovacoesDo(decId)).toEqual([]);
     await nadaGravado(decId, demandaId, antes);

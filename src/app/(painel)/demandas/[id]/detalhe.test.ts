@@ -924,7 +924,7 @@ describe('page.tsx no arranjo A2: bordas (06-T11-testes)', () => {
     const inicio = p.indexOf('<div role="group" aria-label="Etapas da demanda"');
     expect(inicio).toBeGreaterThan(-1);
     expect(p.slice(inicio, p.indexOf('</div>', inicio))).toBe(
-      '<div role="group" aria-label="Etapas da demanda"><p class="text-sm text-tinta-media">Etapas indisponíveis: os dados desta demanda estão incoerentes.</p>',
+      '<div role="group" aria-label="Etapas da demanda"><p class="text-sm text-tinta-media">Etapas indisponíveis: alguns dados desta demanda se contradizem.</p>',
     );
     expect(p).not.toContain('<ol aria-label="Etapas da demanda"');
     expect(p).not.toContain('data-marca=');
@@ -933,7 +933,7 @@ describe('page.tsx no arranjo A2: bordas (06-T11-testes)', () => {
     const c = cartao(p);
     expect(c).toContain('>Próxima ação</h2>');
     expect(c).toContain('Próxima ação indisponível.');
-    expect(c).toContain('Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.');
+    expect(c).toContain('Alguns dados desta demanda se contradizem. O resto da página continua valendo. Avise o responsável técnico.');
     expect(c).not.toContain('Quem age:');
     expect(c).not.toContain('<a ');
     expect(c).not.toMatch(/Montar o pacote|Decidir entre|Gerar o Pedido|Acompanhar|Escrever/);

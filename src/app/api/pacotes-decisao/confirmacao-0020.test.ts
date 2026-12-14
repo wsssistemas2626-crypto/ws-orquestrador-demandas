@@ -35,9 +35,10 @@ vi.mock('../../../lib/sentry', () => ({ capturarErro: () => undefined }));
 const DUAS_HORAS = 2 * 60 * 60_000;
 
 // Os textos fixos da 02-triagem, escritos aqui por extenso: o teste falha se o texto mudar sem querer.
-const TEXTO_DECISAO = 'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote.';
+const TEXTO_DECISAO =
+  'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois aprove o pacote.';
 const TEXTO_PEDIDO =
-  'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de gerar o Pedido de Construção.';
+  'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois gere o Pedido de Construção.';
 
 // O corpo do Awave sem o nome do solicitante ("Awave") no texto: o pedido do controle positivo passa pelo D1 do 0013.
 const CORPO_SEM_NOME = { ...CORPO_DO_AWAVE, contexto: 'Contexto fictício.' };

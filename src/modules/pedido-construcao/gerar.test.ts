@@ -406,7 +406,7 @@ describe('gerarPedido: recusas', () => {
     const e = await erroDe(gerarPedido(deps, administradora, decId, CONFIRMADO));
     expect(e.codigo).toBe('conflito');
     expect(e.mensagem).toBe(MENSAGENS_PEDIDO.demandaFinal);
-    expect(e.mensagem).toBe('a demanda está em status final; o pacote não gera mais Pedido de Construção.');
+    expect(e.mensagem).toBe('a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não gera mais o Pedido de Construção.');
     expect(await eventosDoPedido(decId)).toEqual([]);
   });
 
@@ -518,7 +518,9 @@ describe('gerarPedido: confirmação sem dado pessoal (D3 do 0013)', () => {
       const e = await erroDe(gerarPedido(deps, cto, decId, entrada));
       expect(e.codigo, JSON.stringify(entrada)).toBe('nao_processavel');
       expect(e.mensagem).toBe(MENSAGENS_PEDIDO.semConfirmacao);
-      expect(e.mensagem).toBe('Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue.');
+      expect(e.mensagem).toBe(
+        'Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado.',
+      );
       expect(e.extras).toEqual({});
     }
     expect(await eventosDoPedido(decId)).toEqual([]);

@@ -35,11 +35,11 @@ describe('textos (03, T11 "Pedido de Construção"; 04, C-28)', () => {
       // 0.3.0 (T19 do DEC-DEM-20261111-0016-v1, CA-16.3): o texto da 03, 6.2, que não diz mais que o envio é só manual.
       texto:
         'Gere o pedido. Com a busca automática do /construir ligada, ele pega o pedido gerado na busca seguinte (a cada 5 minutos), e o recebimento aparece no topo desta página. Com a busca desligada, baixe ou copie o JSON e grave-o na pasta pedidos/ da estruturaAutonoma.',
-      // D3 do 0013: texto da 02-triagem, para revisão da ux-ui-design.
+      // D3 do 0013; revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.2, T-07).
       avisoDadoPessoal:
-        'O pedido vai para o repositório git da estruturaAutonoma. Não deixe nome, e-mail, telefone ou CPF de qualquer pessoa ou do cliente no título, na descrição, na ESP nem no parecer de risco.',
+        'O pedido vai para o repositório git da estruturaAutonoma. Antes de gerar, tire do título, da descrição, da ESP e do parecer de risco todo nome, e-mail, telefone ou CPF, de qualquer pessoa ou do cliente.',
       confirmacao:
-        'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm dado pessoal de ninguém: nome, e-mail, telefone ou CPF.',
+        'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm nome, e-mail, telefone nem CPF de ninguém.',
       semConfirmacao: 'Marque a confirmação para gerar o pedido.',
       gerar: 'Gerar Pedido de Construção',
       gerando: 'Gerando o pedido…',
@@ -137,7 +137,7 @@ describe('erroDoPedido: o que a tela mostra para cada recusa', () => {
 
   it('D3 do 0013: 422 sem a confirmação: o texto do servidor, sem lista nem orientação', () => {
     expect(erroDoPedido(falha({ erro: 'nao_processavel', mensagem: MENSAGENS_PEDIDO.semConfirmacao }))).toEqual({
-      texto: 'Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue.',
+      texto: 'Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado.',
       erros: [],
       orientacao: [],
     });
@@ -171,8 +171,8 @@ describe('erroDoPedido: o que a tela mostra para cada recusa', () => {
 // D1 do 0013 (E5): a orientação do 422 diz que campo corrigir e onde e, desde a 0.1.13, que o pacote novo aprovado
 // substitui este. Só as linhas que valem, nesta ordem; nenhuma traz valor do pedido.
 const ORIENTACOES = {
-  nome: 'O nome do solicitante, inteiro ou em parte com inicial maiúscula, está nos campos da lista. Tire o nome e gere de novo.',
-  titulo: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados".',
+  nome: 'O nome do solicitante, inteiro ou só uma parte com inicial maiúscula, aparece nos campos da lista. Tire o nome desses campos e gere de novo.',
+  titulo: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados". Este pacote guarda a cópia antiga e não muda.',
   esp: 'ESP, critérios de aceite, definição de pronto, sistema e repositório: corrija numa versão nova da ESP.',
   risco: 'Parecer de risco (risco.conteudo): corrija num parecer de risco novo.',
   decisao: 'Opção escolhida (decisao.opcaoEscolhida): corrija num pacote novo.',

@@ -51,12 +51,14 @@ export type ResultadoDecisao = 'aprovada' | 'aprovacao_parcial' | 'devolvida' | 
 // Textos da 03 (T11). Os de 409 começam em minúscula: a tela acrescenta "Não foi possível concluir: ".
 export const MENSAGENS_DECISAO = {
   jaDecidido: 'este pacote já tem decisão registrada.',
-  desatualizado: 'o pacote está desatualizado e não pode ser aprovado.',
+  // Revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, seção 8.1, T-06).
+  desatualizado: 'o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo.',
   naoEhOMaisNovo: 'a demanda tem um pacote mais novo; só o mais novo pode ser decidido.',
-  // M-08: texto decidido na 02-triagem do DEC-DEM-20261103-0007-v1, para revisão da ux-ui-design.
-  demandaFinal: 'a demanda está em status final; o pacote não pode mais ser decidido.',
-  // 0.4.2 (ORQ-05): texto fixo da 02-triagem do DEC-DEM-20261130-0020-v1, sem id nem nome, para revisão da ux-ui-design.
-  aguardaConfirmacao: 'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote.',
+  // M-08 (DEC-DEM-20261103-0007-v1); revisto na 0.5.0 (idem, T-05).
+  demandaFinal: 'a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não pode mais ser decidido.',
+  // 0.4.2 (ORQ-05), sem id nem nome; revisto na 0.5.0 (idem, T-01).
+  aguardaConfirmacao:
+    'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois aprove o pacote.',
   // S-01 da 04-revisao do DEC-DEM-20261104-0014-v1: texto fixo, sem id nem nome. Revisto na 0.4.1 (03-ux-ui-design do
   // DEC-DEM-20261111-0018-v1, seção 5).
   nivelMenorQueOVigente:
