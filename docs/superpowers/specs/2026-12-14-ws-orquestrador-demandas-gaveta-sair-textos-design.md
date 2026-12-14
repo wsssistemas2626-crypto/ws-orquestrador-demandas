@@ -137,7 +137,7 @@ LGPD: nenhum dado pessoal novo, nenhuma mudança de finalidade, base legal, rete
 
 ## 7. Pendências
 
-- **Decisão de Fabiano (antes do merge, RN-06):** o T-09 muda o 429 da T01 e da T02 de "Muitas tentativas. Aguarde um
+- **ACEITO por Fabiano na P1, em 14/12/2026:** o T-09 entra com o texto novo. Registro original: o T-09 muda o 429 da T01 e da T02 de "Muitas tentativas. Aguarde um
   minuto e tente de novo." para "Muitas tentativas. Por segurança, o acesso fica bloqueado por até 15 minutos. Espere e
   tente de novo." Motivo: o bloqueio da verificação por conta dura 15 min, e o texto de hoje promete um minuto. A
   `seguranca-aplicacao` aprova o texto (não separa os dois 429). Se Fabiano não aceitar, o T-09 fica como está e entra
