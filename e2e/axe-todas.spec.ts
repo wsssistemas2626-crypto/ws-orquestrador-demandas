@@ -427,3 +427,47 @@ test('T12 Agentes e teto: inicial, com erro de teto, com o diálogo de ligar e n
   await expect(page.getByRole('switch', { name: 'Agente orquestrador (entrada)', exact: true })).toBeDisabled();
   await axe(page, 'T12 na conta administradora');
 });
+
+// 0.5.0 (T06 do DEC-DEM-20261214-0021-v1; RNF-01): em 390 × 844, cada tela da casca com a gaveta do menu aberta (a T03
+// já roda assim, acima), e o 404 do painel também com a gaveta fechada. Só GET e telas abertas; nada é gravado. A
+// gaveta não existe a partir de 768 px: lá, "aberta e fechada" vale só para o celular.
+async function axeComAGaveta(page: Page, caminho: string, rotulo: string): Promise<void> {
+  await page.goto(caminho);
+  await expect(page.locator('main h1')).toBeVisible();
+  await abrirGaveta(page);
+  await semViolacoes(page, `${rotulo} com a gaveta aberta (390 × 844)`);
+}
+
+test.describe('gaveta aberta em 390 × 844 (RNF-01 da 0.5.0)', () => {
+  test.use({ viewport: CELULAR });
+
+  test('T04, T05, T06 e T07', async ({ page }) => {
+    await entrarComo(page, 'cto');
+    const bug = await demandaDoSeed(page, 'bug');
+    const melhoria = await demandaDoSeed(page, 'melhoria');
+    await axeComAGaveta(page, '/demandas/nova', 'T04');
+    await axeComAGaveta(page, `/demandas/${bug}`, 'T05');
+    await axeComAGaveta(page, `/demandas/${bug}/editar`, 'T06');
+    await axeComAGaveta(page, `/demandas/${melhoria}/especificacoes/nova`, 'T07');
+  });
+
+  test('T08, T09, T10 e T11', async ({ page }) => {
+    await entrarComo(page, 'cto');
+    const bug = await demandaDoSeed(page, 'bug');
+    const melhoria = await demandaDoSeed(page, 'melhoria');
+    await axeComAGaveta(page, `/demandas/${melhoria}/pareceres-risco/novo`, 'T08');
+    await axeComAGaveta(page, `/demandas/${bug}/pacotes-decisao/novo`, 'T09');
+    await axeComAGaveta(page, `/especificacoes/ESP-${bug}-v1`, 'T10');
+    await axeComAGaveta(page, `/pacotes-decisao/DEC-${bug}-v1`, 'T11');
+  });
+
+  test('T12 e o 404 do painel (também com a gaveta fechada)', async ({ page }) => {
+    await entrarComo(page, 'cto');
+    await axeComAGaveta(page, '/configuracao/agentes', 'T12');
+    await page.goto('/demandas/DEM-20000101-0001');
+    await expect(page.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeVisible();
+    await semViolacoes(page, '404 do painel com a gaveta fechada (390 × 844)');
+    await abrirGaveta(page);
+    await semViolacoes(page, '404 do painel com a gaveta aberta (390 × 844)');
+  });
+});
