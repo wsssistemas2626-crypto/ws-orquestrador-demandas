@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 30/11/2026 (0.4.2: abertura da transação como tipo fechado e auditoria do CI sem `--prod`); 14/11/2026 (0.4.1: migration `0010`, com a coluna `caminhos_com_nome_na_criacao`; `arquivamento.ts` e a situação do pedido nos módulos; a migration de produção pelo serviço `migrar`; ADR-36 a ADR-40); 13/11/2026 (0.4.0: o envio do andamento no desenho, módulo `andamento/`, tabela `andamento_construcao`, migrations `0008` e `0009`, ADR-30 a ADR-35); 12/11/2026 (0.3.1: prazo total das integrações no módulo `integracoes/`, ADR-28); 12/11/2026 (0.3.0: as duas integrações no desenho, módulos `integracoes/` e `pedido-construcao/` ampliado, migration `0007`, ADR-20 a ADR-29); 11/11/2026 (0.2.0: leituras da fila em `demandas/`, `src/components/`, fontes Noto, ADR-13 a ADR-19); 10/11/2026 (0.1.13: substituído no módulo `pacotes-decisao/`); 31/10/2026 |
+| Atualizado em | 15/12/2026 (0.5.0: ADR-41 a ADR-46, da gaveta que fecha com o voltar, do estado do Sair na casca e da passada de textos; nenhum módulo, tabela, migration, processo ou pacote novo); 30/11/2026 (0.4.2: abertura da transação como tipo fechado e auditoria do CI sem `--prod`); 14/11/2026 (0.4.1: migration `0010`, com a coluna `caminhos_com_nome_na_criacao`; `arquivamento.ts` e a situação do pedido nos módulos; a migration de produção pelo serviço `migrar`; ADR-36 a ADR-40); 13/11/2026 (0.4.0: o envio do andamento no desenho, módulo `andamento/`, tabela `andamento_construcao`, migrations `0008` e `0009`, ADR-30 a ADR-35); 12/11/2026 (0.3.1: prazo total das integrações no módulo `integracoes/`, ADR-28); 12/11/2026 (0.3.0: as duas integrações no desenho, módulos `integracoes/` e `pedido-construcao/` ampliado, migration `0007`, ADR-20 a ADR-29); 11/11/2026 (0.2.0: leituras da fila em `demandas/`, `src/components/`, fontes Noto, ADR-13 a ADR-19); 10/11/2026 (0.1.13: substituído no módulo `pacotes-decisao/`); 31/10/2026 |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
-| Cobre | RNF-01, RNF-02, RNF-05, RNF-17, ADR-01 a ADR-40 |
+| Cobre | RNF-01, RNF-02, RNF-05, RNF-17, ADR-01 a ADR-46 |
 | Fontes no código | `package.json`, `pnpm-workspace.yaml`, `src/worker/iniciar.ts`, `src/lib/rota.ts`, `src/lib/deps.ts`, `src/app/api/saude/route.ts`, `scripts/migrate.ts`, `next.config.ts`, `src/app/fontes.ts`, `src/app/layout.tsx`, `src/modules/demandas/resumo-da-fila.ts`, `drizzle/0007_greedy_wendigo.sql`, `drizzle/0008_slippery_whirlwind.sql`, `drizzle/0009_rls_andamento_construcao.sql`, `drizzle/0010_magical_cammi.sql`, `src/db/schema/andamento.ts`, `src/db/schema/decisao.ts`, `src/db/privilegios.ts` |
 
 ## Visão geral
@@ -247,11 +247,18 @@ Desenvolvimento em 3101 (`pnpm dev`), nunca 3000 (painel do Easypanel). Postgres
 | ADR-38 | Destino do arquivamento por tabela pura (`destinoDoArquivamento`), pelo estado do aprovado vigente, lida pelo servidor e pela T11 |
 | ADR-39 | Último andamento da página por `cross join lateral` a partir de `demanda`, com `limit 1` pelo índice de hoje |
 | ADR-40 | Avisos da T11 por função pura, mais a leitura `vigenteDaDemanda` na página, sem mudar o `PacoteResumo` |
+| ADR-41 | A gaveta fecha pelo `popstate`, ouvido só enquanto ela está aberta, pelo mesmo fechamento de Esc e véu; sem `pushState` e sem entrada própria no histórico |
+| ADR-42 | Reserva de foco única (`useRef` no `CabecalhoPainel`), gravada pela gaveta quando o caminho muda no `popstate` e consumida pelo `FocoNaTrocaDeTela`, que então foca "Menu" e não o `h1`; sem relógio |
+| ADR-43 | Estado do Sair num redutor puro (`proximoEstadoDoSair`, `sair.ts`), com `useReducer` no `useSair`, chamado só pelo `CabecalhoPainel` e repassado por prop; `BotaoSair` só de apresentação |
+| ADR-44 | Uma região `role="status"` por local (cabeçalho e gaveta), criada na primeira tentativa de sair, com o texto só no local ativo; "Fechar aviso" fora da região |
+| ADR-45 | Passada de textos só por literal, nas constantes que já existem; chave nova só sem condição nova (`TEXTOS_SAIR.fecharAviso`); as duas cópias do 422 sem a confirmação no mesmo commit |
+| ADR-46 | Sem tempo limite novo no encerramento da sessão e sem guardar o aviso do Sair entre recargas |
 
 O texto completo dos ADR-01 a ADR-12 está em `docs/construcao/DEC-DEM-20261022-0001-v1/02-arquiteto-solucoes.md`; o
 dos ADR-13 a ADR-19 (0.2.0), em `docs/construcao/DEC-DEM-20261110-0015-v1/02-arquiteto-solucoes.md`, seção 9; o dos
 ADR-20 a ADR-29 (0.3.0), em `docs/construcao/DEC-DEM-20261111-0016-v1/02-arquiteto-solucoes.md`; o dos ADR-30 a ADR-35
 (0.4.0), em `docs/construcao/DEC-DEM-20261111-0017-v1/02-arquiteto-solucoes.md`, seção 9; o dos ADR-36 a ADR-40
-(0.4.1), em `docs/construcao/DEC-DEM-20261111-0018-v1/02-arquiteto-solucoes.md`, seção 9. Na
+(0.4.1), em `docs/construcao/DEC-DEM-20261111-0018-v1/02-arquiteto-solucoes.md`, seção 9; o dos ADR-41 a ADR-46
+(0.5.0), em `docs/construcao/DEC-DEM-20261214-0021-v1/02-arquiteto-solucoes.md`, seção 5. Na
 ADR-14 e na ADR-18, o plano trocou dois pontos: os nomes antigos de cor saíram de vez na T16 (D-01), e o recolhível
 é o componente `Recolhivel`, e não `<details>` (D-02, `05-tech-lead.md`).

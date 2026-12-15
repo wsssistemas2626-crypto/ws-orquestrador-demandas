@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 30/11/2026 (0.4.2: 409 da demanda de integração não confirmada no `PATCH .../decisao` e no `POST .../pedido-construcao`); 14/11/2026 (0.4.1: rota `GET /api/pedidos-construcao/:decId/situacao`, com exemplo; 403 nas cinco rotas do `/construir`; textos revistos dos 409 do DEC substituído e do S-01; o status depois de arquivar, no `PATCH .../decisao`; 404 da situação na tabela de erros); 13/11/2026 (0.4.0: rota `POST /api/pedidos-construcao/:decId/andamento`, com exemplo; `andamento` na leitura de pessoa e, como sétima chave, na do Awave; 422, 409 e 429 do andamento na tabela de erros); 12/11/2026 (0.3.1: 404 ao agente na demanda do Awave não confirmada e nos artefatos dela, fora das listas; 409 do recebimento para hash que não é o da última entrega; 503 também pelo prazo total); 12/11/2026 (0.3.0: integrações `awave` e `construir` na autenticação e nas rotas, filtro `origem`, as três rotas de `/api/pedidos-construcao`, exemplos das integrações, 429 do Awave, 409 do recebimento e 503 `indisponivel` das integrações); 10/11/2026 (0.1.13: `substituido` e `substituidoPor` nas leituras de DEC, 409 do DEC substituído no `POST .../pedido-construcao` e 409 do S-01 no `PATCH .../decisao`; saiu o 409 da A-02); 04/11/2026 (0.1.12: corpo com a confirmação e recusa com o nome do solicitante no `POST .../pedido-construcao`); 04/11/2026 (0.1.11: nome grudado em número, `_` ou CamelCase trocado para o agente; 500 `erro_interno` também para erro que lança ao ser lido); 04/11/2026 (0.1.10: partes do nome do solicitante trocadas para o agente e nomes do 201 tirados da demanda travada nos três `POST`); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` de criação); 03/11/2026 (0.1.8: texto livre de ESP, RSK e DEC minimizado para o agente, na leitura e no 201; 0.1.7: texto livre minimizado e leituras de ESP, RSK e DEC sem nome de pessoa para o agente; 0.1.6: vista mínima do agente, 409 de decisão e de Pedido em demanda final) |
+| Atualizado em | 15/12/2026 (0.5.0: o texto de `mensagem` dos 409 de desatualizado, de status final e de integração não confirmada e do 422 sem a confirmação, revisto pela `ux-ui-design`; status, `erro` e as chaves da resposta não mudaram); 30/11/2026 (0.4.2: 409 da demanda de integração não confirmada no `PATCH .../decisao` e no `POST .../pedido-construcao`); 14/11/2026 (0.4.1: rota `GET /api/pedidos-construcao/:decId/situacao`, com exemplo; 403 nas cinco rotas do `/construir`; textos revistos dos 409 do DEC substituído e do S-01; o status depois de arquivar, no `PATCH .../decisao`; 404 da situação na tabela de erros); 13/11/2026 (0.4.0: rota `POST /api/pedidos-construcao/:decId/andamento`, com exemplo; `andamento` na leitura de pessoa e, como sétima chave, na do Awave; 422, 409 e 429 do andamento na tabela de erros); 12/11/2026 (0.3.1: 404 ao agente na demanda do Awave não confirmada e nos artefatos dela, fora das listas; 409 do recebimento para hash que não é o da última entrega; 503 também pelo prazo total); 12/11/2026 (0.3.0: integrações `awave` e `construir` na autenticação e nas rotas, filtro `origem`, as três rotas de `/api/pedidos-construcao`, exemplos das integrações, 429 do Awave, 409 do recebimento e 503 `indisponivel` das integrações); 10/11/2026 (0.1.13: `substituido` e `substituidoPor` nas leituras de DEC, 409 do DEC substituído no `POST .../pedido-construcao` e 409 do S-01 no `PATCH .../decisao`; saiu o 409 da A-02); 04/11/2026 (0.1.12: corpo com a confirmação e recusa com o nome do solicitante no `POST .../pedido-construcao`); 04/11/2026 (0.1.11: nome grudado em número, `_` ou CamelCase trocado para o agente; 500 `erro_interno` também para erro que lança ao ser lido); 04/11/2026 (0.1.10: partes do nome do solicitante trocadas para o agente e nomes do 201 tirados da demanda travada nos três `POST`); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` de criação); 03/11/2026 (0.1.8: texto livre de ESP, RSK e DEC minimizado para o agente, na leitura e no 201; 0.1.7: texto livre minimizado e leituras de ESP, RSK e DEC sem nome de pessoa para o agente; 0.1.6: vista mínima do agente, 409 de decisão e de Pedido em demanda final) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Fontes no código | `src/app/api/**/route.ts` (desde a 0.3.0, também `src/app/api/pedidos-construcao/`; desde a 0.4.1, `src/app/api/pedidos-construcao/[decId]/situacao/route.ts`), `src/lib/rota.ts`, `src/lib/erros.ts`, `src/modules/acesso/matriz.ts`, `src/modules/integracoes/tempo-limite.ts` |
 | Uso | interno; documento não publicável fora da empresa sem aprovação de Fabiano |
@@ -214,8 +214,12 @@ Content-Type: application/json
 ```
 
 ```json
-{ "erro": "conflito", "mensagem": "o pacote está desatualizado e não pode ser aprovado." }
+{ "erro": "conflito", "mensagem": "o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo." }
 ```
+
+Desde a 0.5.0, a `mensagem` é a revista pela `ux-ui-design`; o status (409) e o `erro` (`conflito`) não mudaram. No
+`POST .../pedido-construcao`, o 409 do DEC desatualizado termina em "Para gerar o pedido, crie e aprove um pacote
+novo." ([cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)).
 
 ## Exemplo: ler demanda com token de agente
 
@@ -296,23 +300,24 @@ Content-Type: application/json
 ```
 
 ```json
-{ "erro": "conflito", "mensagem": "a demanda está em status final; o pacote não pode mais ser decidido." }
+{ "erro": "conflito", "mensagem": "a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não pode mais ser decidido." }
 ```
 
 No `POST /api/pacotes-decisao/:decId/pedido-construcao` (com a confirmação, desde a 0.1.12), a mensagem é "a demanda
-está em status final; o pacote não gera mais Pedido de Construção.", sem `content-disposition` nem evento
-`pedido_gerado`.
+já está em Entregue ou Encerrada. Nesses status, o pacote não gera mais o Pedido de Construção.", sem
+`content-disposition` nem evento `pedido_gerado`. Os dois textos são os da 0.5.0; status e `erro` são os de antes.
 
 Desde a 0.4.2, as duas rotas também respondem 409 `conflito`, sem gravar nada, quando a demanda veio de uma integração
 e nenhuma pessoa a confirmou. No `PATCH .../decisao`, só com `aprovada`, a mensagem é "a demanda veio de uma integração
-e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote.". No
-`POST .../pedido-construcao`, a mesma primeira frase, seguida de "Confirme a demanda antes de gerar o Pedido de
-Construção." ([cap. 04](04-versoes-e-decisao.md#rf-13-decisão), [cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)).
+e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois aprove o pacote.". No
+`POST .../pedido-construcao`, a mesma primeira frase, seguida de "Confirme a demanda no detalhe dela e depois gere o
+Pedido de Construção." (textos da 0.5.0; [cap. 04](04-versoes-e-decisao.md#rf-13-decisão),
+[cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)).
 
 ## Exemplo: gerar o Pedido de Construção
 
-Desde a 0.1.12 (D3 do 0013), o corpo leva a confirmação de que título, descrição, ESP e parecer de risco não têm dado
-pessoal de ninguém ([cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)). Valores fictícios:
+Desde a 0.1.12 (D3 do 0013), o corpo leva a confirmação de que título, descrição, ESP e parecer de risco não têm nome,
+e-mail, telefone nem CPF de ninguém ([cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)). Valores fictícios:
 
 ```http
 POST /api/pacotes-decisao/DEC-DEM-20261103-0901-v1/pedido-construcao HTTP/1.1
@@ -328,8 +333,10 @@ Aceito: 200, com o JSON do pedido e `content-disposition: attachment; filename="
 Sem o campo (`{}`) ou com `false`, a resposta é 422, antes de qualquer consulta, também para DEC que não existe:
 
 ```json
-{ "erro": "nao_processavel", "mensagem": "Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue." }
+{ "erro": "nao_processavel", "mensagem": "Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado." }
 ```
+
+O texto é o da 0.5.0; o status (422), o `erro` e a falta de `erros` não mudaram.
 
 Com o campo de outro tipo (`"true"`, `1`), JSON inválido ou sem corpo, 400 `entrada_invalida`. Chave a mais é
 descartada.

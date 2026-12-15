@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 30/11/2026 (0.4.2: aprovação recusada em demanda de integração não confirmada, no RF-13 e no RF-14); 14/11/2026 (0.4.1: arquivar o DEC mais novo com um aprovado em vigor deixa de encerrar a demanda, no passo 8 do RF-13 e na seção nova "Arquivar o DEC mais novo"; textos revistos do 409 do S-01 e da T11 do substituído; regra de uso do S-02 com a rota de situação; S-03 e S-04 em "Limite conhecido"); 12/11/2026 (0.3.1: recusa da demanda do Awave não confirmada para o agente, antes do status final e do limite, na ordem da criação); 10/11/2026 (0.1.13: o DEC aprovado mais novo substitui o anterior, no lugar da recusa da A-02, com a recusa do DEC só do CTO sobre um aprovado de dupla aprovação, no RF-13 e no RF-14); 04/11/2026 (0.1.10: nomes do 201 tirados da demanda travada nos três `POST` e guarda dos `extras` também em `criarPacoteDecisaoComNomes`, no RF-10); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` e teste estático dos `extras` do DEC, no RF-10); 03/11/2026 (0.1.6: decisão recusada em demanda em status final, no RF-13) |
+| Atualizado em | 15/12/2026 (0.5.0: textos revistos pela `ux-ui-design` dos 409 de desatualizado, de status final e de integração não confirmada, no RF-12 e no RF-13; só o texto mudou, nenhuma regra, status ou código de erro); 30/11/2026 (0.4.2: aprovação recusada em demanda de integração não confirmada, no RF-13 e no RF-14); 14/11/2026 (0.4.1: arquivar o DEC mais novo com um aprovado em vigor deixa de encerrar a demanda, no passo 8 do RF-13 e na seção nova "Arquivar o DEC mais novo"; textos revistos do 409 do S-01 e da T11 do substituído; regra de uso do S-02 com a rota de situação; S-03 e S-04 em "Limite conhecido"); 12/11/2026 (0.3.1: recusa da demanda do Awave não confirmada para o agente, antes do status final e do limite, na ordem da criação); 10/11/2026 (0.1.13: o DEC aprovado mais novo substitui o anterior, no lugar da recusa da A-02, com a recusa do DEC só do CTO sobre um aprovado de dupla aprovação, no RF-13 e no RF-14); 04/11/2026 (0.1.10: nomes do 201 tirados da demanda travada nos três `POST` e guarda dos `extras` também em `criarPacoteDecisaoComNomes`, no RF-10); 04/11/2026 (0.1.9: nomes lidos antes de gravar nos três `POST` e teste estático dos `extras` do DEC, no RF-10); 03/11/2026 (0.1.6: decisão recusada em demanda em status final, no RF-13) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-08 a RF-14 |
 | Fontes no código | `src/modules/especificacoes/`, `src/modules/pareceres-risco/`, `src/modules/pacotes-decisao/` (`criar.ts`, `decidir.ts`, `desatualizado.ts`, `substituido.ts`, `consultas.ts`, `schemas.ts`), `src/modules/demandas/consultas.ts` (`PacoteResumo`), desde a 0.4.1 `src/modules/demandas/arquivamento.ts` e `mudarStatusPorArquivamento` (`src/modules/demandas/transicoes.ts`), `src/modules/historico/registrar.ts`, `src/modules/versoes.ts`, `drizzle/0003_rls_privilegios_dominio.sql` |
@@ -121,8 +121,9 @@ Um DEC está desatualizado quando a demanda tem ESP ou RSK de **versão** maior 
 (`expressaoDesatualizado`). A marca é recalculada a cada leitura e relida sob a trava da demanda na decisão e na
 geração do pedido.
 
-- DEC desatualizado não pode ser aprovado: 409 "o pacote está desatualizado e não pode ser aprovado.". Devolver e
-  arquivar continuam possíveis.
+- DEC desatualizado não pode ser aprovado: 409 "o pacote está desatualizado: a demanda tem uma ESP ou um parecer de
+  risco mais novo que o citado. Para aprovar, crie um pacote novo." (`MENSAGENS_DECISAO.desatualizado`; texto revisto
+  na 0.5.0). Devolver e arquivar continuam possíveis.
 - O DEC da consolidação pode **nascer** desatualizado: ele cita a ESP e o RSK que o agente leu, e uma versão mais nova
   pode ter entrado entre o agendamento e a gravação (RF-10). Ele leva a demanda a `pronta_para_decisao` e agenda o aviso
   como qualquer DEC; a execução disparada pela versão nova gera o DEC que cita a mais nova.
@@ -146,8 +147,9 @@ Não existe opção C ou D: recusar as duas opções é `devolvida` ou `arquivad
 Conferências, nesta ordem, dentro de uma transação:
 
 1. o DEC existe (senão 404) e a demanda é travada;
-2. demanda `entregue` ou `encerrada` (`ehStatusFinal`) → 409 "a demanda está em status final; o pacote não pode mais
-   ser decidido." (`MENSAGENS_DECISAO.demandaFinal`; M-08, desde a 0.1.6). Vem antes de ler o DEC: vale para aprovar,
+2. demanda `entregue` ou `encerrada` (`ehStatusFinal`) → 409 "a demanda já está em Entregue ou Encerrada. Nesses
+   status, o pacote não pode mais ser decidido." (`MENSAGENS_DECISAO.demandaFinal`; M-08, desde a 0.1.6; texto revisto
+   na 0.5.0). Vem antes de ler o DEC: vale para aprovar,
    devolver e arquivar, para o DEC já decidido e para a segunda aprovação de um DEC `cto_e_administradora`. Nada é
    gravado em `aprovacao`, `decisao` nem `evento`;
 3. já tem decisão → 409 "este pacote já tem decisão registrada.";
@@ -160,7 +162,8 @@ Conferências, nesta ordem, dentro de uma transação:
 
    Desde a 0.4.2 (ORQ-05), aqui, depois do passo 4 e antes do 6, só para `aprovada`: demanda de integração que nenhuma
    pessoa confirmou (`aguardaConfirmacao`, lida sob a trava) → 409 "a demanda veio de uma integração e ainda não foi
-   confirmada por uma pessoa. Confirme a demanda antes de aprovar o pacote." (`MENSAGENS_DECISAO.aguardaConfirmacao`).
+   confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois aprove o pacote."
+   (`MENSAGENS_DECISAO.aguardaConfirmacao`; texto revisto na 0.5.0).
    Vale para a única aprovação e para a primeira de duas (RF-14), e nada é gravado. `devolvida` e `arquivada` não passam
    por ela ([cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030));
 6. aprovar DEC desatualizado → 409;
@@ -173,8 +176,10 @@ Conferências, nesta ordem, dentro de uma transação:
 
 A matriz vem antes de tudo isso (`autorizar`): token de agente recebe 403 e quem não tem credencial recebe 401, também
 numa demanda final. Depois de um "Arquivar" que leva a demanda a `encerrada` (sem aprovado vigente), decidir de novo o
-mesmo DEC recebe o 409 do passo 2, e não o do passo 3. Com a demanda fora de status final, recebe o 409 do passo 3. O texto do passo 2 foi escrito na triagem e espera a revisão da `ux-ui-design` (B-4 da
-0.1.6).
+mesmo DEC recebe o 409 do passo 2, e não o do passo 3. Com a demanda fora de status final, recebe o 409 do passo 3. O
+texto do passo 2, escrito na triagem (B-4 da 0.1.6), foi revisto pela `ux-ui-design` na 0.5.0 (T-05 do pedido
+`DEC-DEM-20261214-0021-v1`, [cap. 08](08-painel.md#textos-revistos-050)): os status finais são escritos com os rótulos
+da tela, sem id e sem nome.
 
 Regras de papel e nível:
 

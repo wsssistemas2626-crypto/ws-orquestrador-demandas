@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 30/11/2026 (0.4.2: geração recusada em demanda de integração não confirmada, no RF-22; a entrega ao `/construir` não confere a confirmação); 14/11/2026 (0.4.1: seção "Situação do pedido", com a rota `GET /api/pedidos-construcao/<DEC-id>/situacao`; D1 com o nome em vigor na criação do DEC, em "Nome do solicitante"; textos revistos do 409 do substituído e da linha 6 da orientação, com a variação da dupla aprovação); 13/11/2026 (0.4.0: seção "Andamento da construção", com a rota `POST /api/pedidos-construcao/<DEC-id>/andamento`, as respostas, a tabela de transições, o evento `andamento_registrado`, o limite e a A3; o parágrafo dos dois caminhos do pedido deixa de dizer que o status muda só à mão); 12/11/2026 (0.3.1: entrega e recebimento sob a mesma trava do DEC; recebimento só do hash da última entrega; entrega grava quando o hash difere do último; prazo total; DEC de demanda do Awave não confirmada fora da lista do agente, no RF-23); 12/11/2026 (0.3.0: conferência e montagem em `conferir.ts`, a mesma da geração e da entrega; seção "Entrega ao /construir", com as três rotas novas; texto da seção do pedido e "Recebido pelo /construir em …" na T11); 10/11/2026 (0.1.13: só o DEC aprovado mais novo gera, 409 do substituído, linha 6 da orientação e T11 do substituído, no RF-22; substituído marcado no RF-23); 04/11/2026 (0.1.12: recusa com o nome do solicitante, confirmação sem dado pessoal no corpo e na T11, `aprovadoPor` com o papel, no RF-22); 04/11/2026 (0.1.11: detector de e-mail linear e com acento no usuário, no passo de C-28 do RF-22); 03/11/2026 (0.1.6: trava da demanda e recusa em status final na geração) |
+| Atualizado em | 15/12/2026 (0.5.0: textos revistos pela `ux-ui-design` do 422 sem a confirmação, dos 409 de status final, de integração não confirmada e de desatualizado, do aviso de C-28, da caixa e das linhas 1 e 2 da orientação; só o texto mudou, nenhuma regra, status ou código de erro); 30/11/2026 (0.4.2: geração recusada em demanda de integração não confirmada, no RF-22; a entrega ao `/construir` não confere a confirmação); 14/11/2026 (0.4.1: seção "Situação do pedido", com a rota `GET /api/pedidos-construcao/<DEC-id>/situacao`; D1 com o nome em vigor na criação do DEC, em "Nome do solicitante"; textos revistos do 409 do substituído e da linha 6 da orientação, com a variação da dupla aprovação); 13/11/2026 (0.4.0: seção "Andamento da construção", com a rota `POST /api/pedidos-construcao/<DEC-id>/andamento`, as respostas, a tabela de transições, o evento `andamento_registrado`, o limite e a A3; o parágrafo dos dois caminhos do pedido deixa de dizer que o status muda só à mão); 12/11/2026 (0.3.1: entrega e recebimento sob a mesma trava do DEC; recebimento só do hash da última entrega; entrega grava quando o hash difere do último; prazo total; DEC de demanda do Awave não confirmada fora da lista do agente, no RF-23); 12/11/2026 (0.3.0: conferência e montagem em `conferir.ts`, a mesma da geração e da entrega; seção "Entrega ao /construir", com as três rotas novas; texto da seção do pedido e "Recebido pelo /construir em …" na T11); 10/11/2026 (0.1.13: só o DEC aprovado mais novo gera, 409 do substituído, linha 6 da orientação e T11 do substituído, no RF-22; substituído marcado no RF-23); 04/11/2026 (0.1.12: recusa com o nome do solicitante, confirmação sem dado pessoal no corpo e na T11, `aprovadoPor` com o papel, no RF-22); 04/11/2026 (0.1.11: detector de e-mail linear e com acento no usuário, no passo de C-28 do RF-22); 03/11/2026 (0.1.6: trava da demanda e recusa em status final na geração) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-22, RF-23; RNF-15; RF-12 a RF-15 do pedido 0016 (0.3.0); RF-01 a RF-07 e RF-12 do pedido 0017 (0.4.0); RF-01, RF-02 e RF-05 do pedido 0018 (0.4.1) |
 | Fontes no código | `src/modules/pedido-construcao/` (`gerar.ts`, `conferir.ts`, `entregar.ts`, `receber.ts`, `pendentes.ts`, `montar.ts`, `conteudo.ts`, `serializar.ts`, `schemas.ts`), `src/modules/dados-pessoais/detectores.ts`, `src/modules/dados-pessoais/minimizar.ts` (`temNome`), `src/modules/pacotes-decisao/criar.ts` (`descricaoSemRotulos`), `src/modules/pacotes-decisao/substituido.ts`, `src/vendor/construir/pedido.mjs`, `src/app/api/pacotes-decisao/[decId]/pedido-construcao/route.ts`, `src/app/(painel)/pacotes-decisao/[decId]/` (`SecaoPedido.tsx`, `acoes-pedido.ts`), `src/components/dados-do-pedido.ts`, `src/components/dados-da-decisao.ts` (`linhaDoRecebimento`), `src/app/api/pacotes-decisao/route.ts`, `src/app/api/pedidos-construcao/`; desde a 0.4.0, `src/modules/andamento/` (`schemas.ts`, `regras.ts`, `registrar.ts`, `consultas.ts`), `src/db/schema/andamento.ts`, `src/modules/demandas/transicoes.ts` (`AUTOMATICAS_DO_CONSTRUIR`, `CONTRADIZ_STATUS_FINAL`, `mudarStatusPeloConstruir`), `src/modules/limites.ts` (`LIMITE_ANDAMENTO`, `conferirLimiteDeAndamento`), `src/app/api/pedidos-construcao/[decId]/andamento/route.ts`; desde a 0.4.1, `src/modules/pedido-construcao/situacao.ts`, `src/modules/pedido-construcao/caminhos-da-criacao.ts`, `src/app/api/pedidos-construcao/[decId]/situacao/route.ts`, `src/modules/pacotes-decisao/criar.ts` (a marcação da criação), `drizzle/0010_magical_cammi.sql` |
@@ -27,18 +27,19 @@ que a geração e a entrega ao `/construir` chamam: os bytes da entrega são os 
 
 1. a matriz: só pessoa. Token de agente e ator `sistema` recebem 403, também chamando a função direto;
 2. a confirmação (desde a 0.1.12): `confirmaSemDadoPessoal` diferente de `true` → 422 "Confirme que o título, a
-   descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue."
-   (`MENSAGENS_PEDIDO.semConfirmacao`), sem `erros`. Vem antes de tocar o banco: um DEC que não existe também recebe
+   descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado."
+   (`MENSAGENS_PEDIDO.semConfirmacao`; texto revisto na 0.5.0, igual à cópia `MENSAGENS_PEDIDO_DO_SERVIDOR.semConfirmacao`
+   de `dados-do-pedido.ts`), sem `erros`. Vem antes de tocar o banco: um DEC que não existe também recebe
    esta mensagem, e a resposta não diz se o DEC existe;
 3. o DEC existe (senão 404) e a demanda dele é travada, como na decisão (M-08, desde a 0.1.6);
-4. demanda `entregue` ou `encerrada` (`ehStatusFinal`) → 409 "a demanda está em status final; o pacote não gera mais
-   Pedido de Construção." (`MENSAGENS_PEDIDO.demandaFinal`). Vem antes de ler o DEC, então também um DEC pendente ou
+4. demanda `entregue` ou `encerrada` (`ehStatusFinal`) → 409 "a demanda já está em Entregue ou Encerrada. Nesses
+   status, o pacote não gera mais o Pedido de Construção." (`MENSAGENS_PEDIDO.demandaFinal`; texto revisto na 0.5.0). Vem antes de ler o DEC, então também um DEC pendente ou
    arquivado numa demanda final recebe esta mensagem.
 
    Desde a 0.4.2 (ORQ-05), logo depois deste passo e só na geração (`exigirConfirmacao: true`, terceiro parâmetro
    obrigatório de `conferirEMontarPedido`): demanda de integração que nenhuma pessoa confirmou → 409 "a demanda veio de
-   uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de gerar o Pedido de Construção."
-   (`MENSAGENS_PEDIDO.aguardaConfirmacao`), sem evento. Como vem antes de ler o DEC, vale para qualquer situação dele
+   uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois gere o Pedido
+   de Construção." (`MENSAGENS_PEDIDO.aguardaConfirmacao`; texto revisto na 0.5.0), sem evento. Como vem antes de ler o DEC, vale para qualquer situação dele
    ([cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030));
 5. DEC sem decisão `aprovada` completa (pendente, com só uma das duas aprovações, devolvido ou arquivado) → 409
    "o Pedido de Construção só é gerado de pacote aprovado.";
@@ -48,8 +49,9 @@ que a geração e a entrega ao `/construir` chamam: os bytes da entrega são os 
    desatualizado, porque aponta o DEC que gera: um DEC desatualizado e substituído recebe esta mensagem. Uma aprovação
    do DEC mais novo ao mesmo tempo ou espera esta transação, ou já é vista; nunca sai 200 do substituído depois que a
    aprovação do mais novo foi gravada ([cap. 04](04-versoes-e-decisao.md#substituição-do-dec-aprovado));
-7. DEC desatualizado, lido sob a trava → 409 "o pacote está desatualizado: a demanda tem ESP ou RSK mais nova que a
-   citada." (A-03 da 08);
+7. DEC desatualizado, lido sob a trava → 409 "o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco
+   mais novo que o citado. Para gerar o pedido, crie e aprove um pacote novo." (`MENSAGENS_PEDIDO.desatualizado`; A-03
+   da 08; texto revisto na 0.5.0);
 8. demanda do tipo `estudo`, pela cópia gravada no DEC → 422 "demanda do tipo estudo não gera Pedido de Construção";
 9. montagem só com a ESP e o RSK citados no DEC;
 10. dado pessoal no pedido montado → **um 422 só**, "O pedido não passou na validação do /construir. Nada foi
@@ -236,10 +238,11 @@ texto em NFD, leva cerca de 1 s (B-3 da revisão do 0013).
 A T11 mostra, depois da lista `erros`, uma orientação por campo (`orientacaoDoPedido`, `dados-do-pedido.ts`), um
 parágrafo por linha, só com as linhas que valem e nesta ordem:
 
-1. algum erro termina em `: nome`: "O nome do solicitante, inteiro ou em parte com inicial maiúscula, está nos campos
-   da lista. Tire o nome e gere de novo.";
+1. algum erro termina em `: nome`: "O nome do solicitante, inteiro ou só uma parte com inicial maiúscula, aparece nos
+   campos da lista. Tire o nome desses campos e gere de novo." (`ORIENTACAO.nome`; texto revisto na 0.5.0);
 2. `demanda.titulo` ou `demanda.descricao`: "Título e descrição (demanda.titulo, demanda.descricao): corrija na
-   demanda, em "Editar dados".";
+   demanda, em "Editar dados". Este pacote guarda a cópia antiga e não muda." (`ORIENTACAO.demanda`; a segunda frase
+   entrou na 0.5.0);
 3. `especificacao.`, `criterios_aceite_preliminares`, `definicao_de_pronto`, `sistema_alvo` ou `repositorio_destino`:
    "ESP, critérios de aceite, definição de pronto, sistema e repositório: corrija numa versão nova da ESP.";
 4. `risco.`: "Parecer de risco (risco.conteudo): corrija num parecer de risco novo.";
@@ -277,11 +280,13 @@ ordem, o texto da seção, o aviso de C-28, a caixa de confirmação e o botão 
   ele pega o pedido gerado na busca seguinte (a cada 5 minutos), e o recebimento aparece no topo desta página. Com a
   busca desligada, baixe ou copie o JSON e grave-o na pasta pedidos/ da estruturaAutonoma.";
 
-- aviso (desde a 0.1.12): "O pedido vai para o repositório git da estruturaAutonoma. Não deixe nome, e-mail, telefone
-  ou CPF de qualquer pessoa ou do cliente no título, na descrição, na ESP nem no parecer de risco.";
-- caixa `confirma-sem-dado-pessoal` (`CaixaSelecao`, obrigatória, com rótulo associado), com o rótulo "Confirmo que o
-  título, a descrição, a ESP e o parecer de risco deste pacote não têm dado pessoal de ninguém: nome, e-mail, telefone
-  ou CPF.". Ela começa desmarcada.
+- aviso (desde a 0.1.12; texto revisto na 0.5.0, `TEXTOS_PEDIDO.avisoDadoPessoal`): "O pedido vai para o repositório
+  git da estruturaAutonoma. Antes de gerar, tire do título, da descrição, da ESP e do parecer de risco todo nome,
+  e-mail, telefone ou CPF, de qualquer pessoa ou do cliente.";
+- caixa `confirma-sem-dado-pessoal` (`CaixaSelecao`, obrigatória, com rótulo associado), com o rótulo
+  (`TEXTOS_PEDIDO.confirmacao`, revisto na 0.5.0) "Confirmo que o título, a descrição, a ESP e o parecer de risco deste
+  pacote não têm nome, e-mail, telefone nem CPF de ninguém.". Ela começa desmarcada. A lista continua nome, e-mail,
+  telefone e CPF, sem CNPJ (C-28).
 - validação no envio, como a caixa de revisão da decisão: o botão fica habilitado. Com a caixa desmarcada, o clique não
   chama a Server Action (`entradaDoPedido` devolve `null`), mostra "Marque a confirmação para gerar o pedido." como
   erro da caixa (`aria-invalid` e `aria-describedby`) e põe o foco nela. Marcar a caixa, com o mouse ou o Espaço,
@@ -296,9 +301,11 @@ ordem, o texto da seção, o aviso de C-28, a caixa de confirmação e o botão 
   "Gerar" recebe o 409 do passo 6 e mostra "Não foi possível concluir: o pacote foi substituído por <id>, …", com o foco
   no alerta, sem lista nem orientação.
 
-Os textos do aviso, da caixa, do erro da caixa e das linhas 1 a 5 e 7 da orientação foram escritos na triagem do 0013 e
-esperam a revisão da `ux-ui-design` ([cap. 08](08-painel.md#pendências-de-interface-conhecidas)). A linha 6 e o 409 do
-substituído foram revistos na 0.4.1.
+Os textos do aviso, da caixa, do erro da caixa e das linhas 1 a 5 e 7 da orientação, escritos na triagem do 0013,
+foram revistos pela `ux-ui-design` na 0.5.0 (T-07 do pedido `DEC-DEM-20261214-0021-v1`;
+[cap. 08](08-painel.md#textos-revistos-050)): mudaram o aviso, a caixa e as linhas 1 e 2; o erro da caixa e as
+linhas 3, 4, 5 e 7 ficaram como estavam. A ordem das linhas não mudou. A linha 6 e o 409 do substituído foram revistos
+na 0.4.1.
 
 Desde a 0.3.0, o cabeçalho da T11 mostra "Recebido pelo /construir em <data e hora>.", depois de "Repositório destino",
 quando o DEC tem `pedido_recebido` ([Entrega ao /construir](#entrega-ao-construir-030)).

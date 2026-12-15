@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 12/11/2026 (0.3.1: passo "3a" da demanda da entrada; o passo "3c" devolve a execução a `pendente` sem gastar a chave, e a confirmação a reenfileira; batimento sem reenfileirar a execução que espera, no RF-16); 12/11/2026 (0.3.0: demanda do Awave só dispara agente depois da confirmação por pessoa; passo de `sem_confirmacao` no worker, no RF-16; integrações fora da tela de agentes, do teto e do uso de IA); 04/11/2026 (0.1.12: `trocarNomes` e `temNome`, a mesma regra do nome usada pelo Pedido de Construção, no RF-20); 04/11/2026 (0.1.11: detector de e-mail linear e com acento no usuário, nome grudado em número, `_` ou CamelCase, aviso e dica com os limites da troca, no RF-20); 04/11/2026 (0.1.10: cada parte do nome do solicitante vira marcador, sem diferença de acento, e a dica e o aviso da tela, no RF-20); 04/11/2026 (0.1.9: rótulo de `demanda_final` no histórico, no RF-16); 03/11/2026 (0.1.8: texto livre de DEC, ESP e RSK minimizado na API, no RF-20; 0.1.7: texto livre da demanda minimizado na API e `minimizarValor` único, no RF-20; 0.1.6: alcance da minimização na leitura pela API) |
+| Atualizado em | 15/12/2026 (0.5.0: dica do nome e aviso de minimização revistos pela `ux-ui-design`, com os mesmos limites, no RF-20); 12/11/2026 (0.3.1: passo "3a" da demanda da entrada; o passo "3c" devolve a execução a `pendente` sem gastar a chave, e a confirmação a reenfileira; batimento sem reenfileirar a execução que espera, no RF-16); 12/11/2026 (0.3.0: demanda do Awave só dispara agente depois da confirmação por pessoa; passo de `sem_confirmacao` no worker, no RF-16; integrações fora da tela de agentes, do teto e do uso de IA); 04/11/2026 (0.1.12: `trocarNomes` e `temNome`, a mesma regra do nome usada pelo Pedido de Construção, no RF-20); 04/11/2026 (0.1.11: detector de e-mail linear e com acento no usuário, nome grudado em número, `_` ou CamelCase, aviso e dica com os limites da troca, no RF-20); 04/11/2026 (0.1.10: cada parte do nome do solicitante vira marcador, sem diferença de acento, e a dica e o aviso da tela, no RF-20); 04/11/2026 (0.1.9: rótulo de `demanda_final` no histórico, no RF-16); 03/11/2026 (0.1.8: texto livre de DEC, ESP e RSK minimizado na API, no RF-20; 0.1.7: texto livre da demanda minimizado na API e `minimizarValor` único, no RF-20; 0.1.6: alcance da minimização na leitura pela API) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
 | Cobre | RF-16 a RF-20; RNF-06, RNF-07, RNF-14 |
 | Fontes no código | `src/modules/agentes/` (`executar.ts`, `execucoes.ts`, `espera.ts`, `gatilhos.ts`, `configuracao.ts`, `teto.ts`, `preco.ts`, `uso.ts`, `provedor.ts`, `entrada-agente.ts`, `schemas.ts`), `src/agents/`, `src/modules/dados-pessoais/minimizar.ts`, `src/modules/demandas/confirmacao.ts` (desde a 0.3.0), `src/jobs/agente-executar.ts`, `src/jobs/batimento.ts` |
@@ -252,15 +252,17 @@ Ao provedor vai só a lista de campos permitida para cada agente (`entrada-agent
 aceite (J-03 da spec): nome de outra pessoa dentro de texto livre ainda pode chegar ao provedor.
 
 **Na tela** (`TEXTOS_DEMANDA` em `src/components/dados-da-demanda.ts`, desde a 0.1.10), os textos não prometem mais do
-que essa regra faz. Desde a 0.1.11 (B-4 da revisão do 0011), eles dizem também os limites da troca da parte:
+que essa regra faz. Desde a 0.1.11 (B-4 da revisão do 0011), eles dizem também os limites da troca da parte. Na 0.5.0
+(T-08 do pedido `DEC-DEM-20261214-0021-v1`), a `ux-ui-design` os reescreveu em frases curtas, com os mesmos limites
+(3 letras, partículas, inicial maiúscula e nomes de outras pessoas de fora):
 
-- a dica do campo "Nome do solicitante", na criação e na edição: "O campo não vai ao agente de IA. Evite repetir o
-  nome no texto: o sistema troca o nome do solicitante, mas não o de outras pessoas nem a parte do nome escrita toda
-  em minúscula.";
-- o aviso do modo agente: "O agente recebe só o texto, sem a origem e com e-mails, telefones, CPF e CNPJ trocados por
-  marcadores. O nome do solicitante também vira marcador, e cada parte com 3 letras ou mais, fora partículas como dos,
-  das e Júnior, quando escrita com inicial maiúscula; nomes de outras pessoas, não. Você revisa a proposta antes de
-  qualquer decisão.".
+- a dica do campo "Nome do solicitante", na criação e na edição (`TEXTOS_DEMANDA.dicaNome`): "Este campo não vai ao
+  agente de IA. Evite repetir o nome no texto: o sistema troca o nome do solicitante por um marcador, mas não troca o
+  de outras pessoas nem a parte do nome escrita toda em minúscula.";
+- o aviso do modo agente (`TEXTOS_DEMANDA.avisoMinimizacao`): "O agente recebe só o texto, sem a origem. E-mails,
+  telefones, CPF e CNPJ viram marcadores. O nome do solicitante também vira marcador, inteiro ou em partes: cada parte
+  com 3 letras ou mais e escrita com inicial maiúscula, fora partículas como dos, das e Júnior. Nomes de outras pessoas
+  não são trocados. Você revisa a proposta antes de qualquer decisão.".
 
 O "3 letras" é o `MINIMO_NOME` e as partículas vêm de `PARTICULAS_DO_NOME`, os dois em `minimizar.ts`. Até a 0.1.9, a
 dica dizia "Ele não é enviado ao agente de IA", e o aviso dizia "sem o nome do solicitante". Na 0.1.10, o aviso dizia

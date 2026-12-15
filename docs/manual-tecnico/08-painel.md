@@ -2,12 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Atualizado em | 30/11/2026 (0.4.2: aviso de falha no "Sair", barra e Próxima ação indisponíveis na T05, e2e do Sair, R-02 resolvida e pendências novas); 14/11/2026 (0.4.1: três avisos da vigência, dica do Arquivar pelo destino e alerta de chegada pelo status gravado na T11; textos revistos do DEC substituído, da linha 6 e do 409 do S-01; etapa 4 e linha 6 da Próxima ação com o DEC mais novo arquivado na T05; e2e `vigencia.spec.ts`; R-08-1 e textos fechados nas pendências); 13/11/2026 (0.4.0: selo de fase na T03; seção "Andamento da construção", linha 15 da Próxima ação, textos do `andamento_registrado` e texto novo da dica de Aprovada na T05); 12/11/2026 (0.3.1: o estado da seção "Confirmação do Awave" só aceita a confirmação de pessoa, na T05); 12/11/2026 (0.3.0: origem e filtro "Origem" na T03; origem, selo "Aguardando confirmação", seção "Confirmação do Awave" e linha 14 da Próxima ação na T05; "Recebido pelo /construir em …" e texto novo da seção do pedido na T11; rótulos do histórico); 11/11/2026 (0.2.0: novo visual, com identidade, casca e gaveta, fila com contadores, T05 com barra de etapas e "Próxima ação", T11 por três botões e no celular, telas públicas, o que não mudou, testes nas duas larguras, capturas e pendências novas); 10/11/2026 (0.1.13: selo e aviso do DEC substituído na T11 e na T05, e2e da substituição e textos novos nas pendências); 04/11/2026 (0.1.12: caixa de confirmação da T11, e2e do pedido e textos novos nas pendências); 04/11/2026 (0.1.11: aviso e dica com os limites da troca do nome, nas pendências); 04/11/2026 (0.1.10: dica do nome e aviso de minimização, nas pendências); 03/11/2026 (0.1.6: textos de 409 em status final e tela de erro, nas pendências) |
+| Atualizado em | 15/12/2026 (0.5.0: a gaveta fecha também no voltar e no avançar do histórico, com o foco em "Menu"; o estado do Sair passa à casca, com o aviso em `role="status"`, "Fechar aviso", a linha "Saindo…" na barra e a folga de `12rem`; seção nova "Textos revistos (0.5.0)", com T-01 a T-13; textos novos na T05; e2e e axe da 0.5.0; pendências fechadas e novas); 30/11/2026 (0.4.2: aviso de falha no "Sair", barra e Próxima ação indisponíveis na T05, e2e do Sair, R-02 resolvida e pendências novas); 14/11/2026 (0.4.1: três avisos da vigência, dica do Arquivar pelo destino e alerta de chegada pelo status gravado na T11; textos revistos do DEC substituído, da linha 6 e do 409 do S-01; etapa 4 e linha 6 da Próxima ação com o DEC mais novo arquivado na T05; e2e `vigencia.spec.ts`; R-08-1 e textos fechados nas pendências); 13/11/2026 (0.4.0: selo de fase na T03; seção "Andamento da construção", linha 15 da Próxima ação, textos do `andamento_registrado` e texto novo da dica de Aprovada na T05); 12/11/2026 (0.3.1: o estado da seção "Confirmação do Awave" só aceita a confirmação de pessoa, na T05); 12/11/2026 (0.3.0: origem e filtro "Origem" na T03; origem, selo "Aguardando confirmação", seção "Confirmação do Awave" e linha 14 da Próxima ação na T05; "Recebido pelo /construir em …" e texto novo da seção do pedido na T11; rótulos do histórico); 11/11/2026 (0.2.0: novo visual, com identidade, casca e gaveta, fila com contadores, T05 com barra de etapas e "Próxima ação", T11 por três botões e no celular, telas públicas, o que não mudou, testes nas duas larguras, capturas e pendências novas); 10/11/2026 (0.1.13: selo e aviso do DEC substituído na T11 e na T05, e2e da substituição e textos novos nas pendências); 04/11/2026 (0.1.12: caixa de confirmação da T11, e2e do pedido e textos novos nas pendências); 04/11/2026 (0.1.11: aviso e dica com os limites da troca do nome, nas pendências); 04/11/2026 (0.1.10: dica do nome e aviso de minimização, nas pendências); 03/11/2026 (0.1.6: textos de 409 em status final e tela de erro, nas pendências) |
 | Dono | `documentacao-tecnica` (sistema: Fabiano) |
-| Cobre | RF-26; RNF-11, RNF-16; RF-01 a RF-17 do pedido `DEC-DEM-20261110-0015-v1` (0.2.0); RF-06, RF-10, RF-11 e RF-15 do pedido `DEC-DEM-20261111-0016-v1` (0.3.0); RF-07 a RF-09 do pedido `DEC-DEM-20261111-0017-v1` (0.4.0); RF-03, RF-05 e RF-06 do pedido `DEC-DEM-20261111-0018-v1` (0.4.1) |
+| Cobre | RF-26; RNF-11, RNF-16; RF-01 a RF-17 do pedido `DEC-DEM-20261110-0015-v1` (0.2.0); RF-06, RF-10, RF-11 e RF-15 do pedido `DEC-DEM-20261111-0016-v1` (0.3.0); RF-07 a RF-09 do pedido `DEC-DEM-20261111-0017-v1` (0.4.0); RF-03, RF-05 e RF-06 do pedido `DEC-DEM-20261111-0018-v1` (0.4.1); RF-01 a RF-09 do pedido `DEC-DEM-20261214-0021-v1` (0.5.0) |
 | Fontes no código | `src/app/entrar/`, `src/app/configurar-2fa/`, `src/app/(painel)/`, `src/app/globals.css`, `src/app/fontes.ts`, `src/components/` (inclusive `casca/` e `marca/`; desde a 0.4.0, `dados-do-andamento.ts`), `src/proxy.ts`, `e2e/` |
 
-Todas as telas são em pt-BR, com os textos de `03-ux-ui-design.md` (do pedido 0001 e, desde a 0.2.0, do pedido 0015).
+Todas as telas são em pt-BR, com os textos de `03-ux-ui-design.md` (do pedido 0001 e, desde a 0.2.0, do pedido 0015;
+desde a 0.5.0, os revistos na seção 8 da 03 do pedido 0021, [Textos revistos](#textos-revistos-050)).
 Rótulos de enumeração e de selo vêm só de `src/components/rotulos.ts`. Cada página do painel começa por
 `exigirPessoaNaPagina` ([cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa)), e cada Server Action passa pelo
 mesmo módulo e pela mesma `autorizar` da API. Texto de cliente e de agente é mostrado só como texto (`react/no-danger`).
@@ -34,6 +35,14 @@ avisos da vigência, a dica do Arquivar pelo destino certo e o alerta de chegada
 ([Avisos da vigência e Arquivar](#avisos-da-vigência-e-arquivar-041)). Os textos que a 0.1.13 deixou para a
 `ux-ui-design` foram revistos. Na T05, a etapa 4 e a linha 6 da Próxima ação acompanham o arquivamento do DEC mais
 novo. As capturas não mostram essas mudanças.
+
+Na 0.5.0 (pedido `DEC-DEM-20261214-0021-v1`), ainda sem token, cor, componente de base ou variação nova, mudam a casca
+e os textos. Abaixo de 768 px, a gaveta fecha também na volta e no avanço do histórico, com o foco em "Menu" (R-03). O
+estado do Sair passa à casca: fechar a gaveta durante o "Saindo…" não descarta mais o aviso de falha, que aparece no
+cabeçalho com `role="status"` e some só por "Fechar aviso" ou por nova tentativa (B-4)
+([Casca e gaveta](#casca-e-gaveta-rf-03-rf-04)). Os textos pendentes de revisão foram revistos pela `ux-ui-design`
+numa passada só (ORQ-25, [Textos revistos](#textos-revistos-050)). Rotas, Server Actions, regras, banco e permissões
+não mudam. As capturas mostram os textos anteriores à 0.5.0.
 
 ## Telas
 
@@ -104,34 +113,103 @@ da casca, os avisos da moldura (agente suspenso pelo teto e capacidade de ids, c
 - o `nav "Principal"` com Demandas, Nova demanda e Agentes e teto (`LINKS` e `ehPaginaAtual`, em `casca/navegacao.ts`).
   O item da tela atual tem `aria-current="page"`, fundo `marinho-luz`, barra `azul-claro` e peso 700. "Demandas" fica
   marcado também no detalhe, na edição e nas telas de ESP, RSK e DEC;
-- a conta, `<Nome> (<Papel>)`, e "Sair" ("Saindo…" durante a saída).
+- a conta, `<Nome> (<Papel>)`; depois dela, o aviso do Sair, quando há ([abaixo](#sair-e-o-aviso-de-falha-050)); por
+  último, "Sair" ("Saindo…" durante a saída; "Tentar sair de novo" depois de uma falha).
 
 **Abaixo de 768 px**, o mesmo `header` é uma barra de 56 px no topo, com o botão "Menu" (`aria-expanded`,
-`aria-controls="gaveta-menu"`) e a marca compacta. "Menu" abre a gaveta (`casca/GavetaMenu.tsx`):
+`aria-controls="gaveta-menu"`) e a marca compacta. Logo abaixo da barra, dentro do `header`, ficam a linha "Saindo…" e
+o aviso do Sair, quando há. "Menu" abre a gaveta (`casca/GavetaMenu.tsx`):
 
 - é um `<dialog id="gaveta-menu" aria-label="Menu">` aberto com `showModal()`, que deixa a página atrás inerte. Entra
   pela esquerda, com largura `min(320px, 85%)` e véu `tinta` a 50 %;
 - abre com o foco em "Fechar menu". Tab e Shift+Tab dão a volta dentro dela (`casca/foco.ts`). A ordem é a marca,
-  "Fechar menu", os três itens, a conta e "Sair". Na largura de 320 px, "Fechar menu" desce para a linha de baixo da
-  marca, à direita;
+  "Fechar menu", os três itens, a conta, "Fechar aviso" (só com o aviso na gaveta) e "Sair", sempre o último. Na
+  largura de 320 px, "Fechar menu" desce para a linha de baixo da marca, à direita;
 - fecham a gaveta: Esc, "Fechar menu", um clique no véu e o item da tela atual, e o foco volta a "Menu". O item de
   outra tela fecha a gaveta e navega, e o foco vai ao `h1` da tela nova. Se a janela passar a 768 px, a gaveta fecha e
   o foco vai ao `main`;
+- **desde a 0.5.0 (R-03, ADR-41 e ADR-42), a volta e o avanço do histórico também fecham a gaveta**: o voltar ou o
+  avançar do navegador, o gesto de voltar e o botão de voltar do aparelho, com mudança de caminho, de consulta (o filtro
+  da fila) ou de fragmento ("Nesta página" da T05). Enquanto está aberta, a gaveta ouve o `popstate` da janela
+  (`ouvirVoltar`, `casca/voltar.ts`) e fecha pelo mesmo caminho de Esc e véu (o evento `close` do `<dialog>`): o `html`
+  perde `gaveta-aberta`, a página volta a rolar, "Menu" fica com `aria-expanded="false"` e recebe o foco. Se o caminho
+  mudou, a gaveta guarda o caminho novo numa reserva de foco (`reservaDeFoco`, um `useRef` do `CabecalhoPainel`;
+  `reservaDoVoltar`), e o `FocoNaTrocaDeTela` deixa o foco em "Menu" em vez de levá-lo ao `h1` da tela nova
+  (`alvoDoFocoNaTroca`). A reserva vale para uma troca só e é limpa em toda troca de tela. A gaveta não grava entrada
+  no histórico (sem `pushState` nem `replaceState`): abrir e fechar pelos controles dela não deixa um voltar "sem
+  efeito". No Chrome do Android, o voltar do aparelho com a gaveta aberta pode só fechar o `<dialog>` (pelo `cancel`),
+  sem trocar de tela; no Safari do iOS, o gesto fecha e volta a tela. Os dois resultados valem;
 - enquanto está aberta, a página atrás não rola (classe `gaveta-aberta` no `html`);
 - o conteúdo só existe com a gaveta aberta. Por isso, o HTML do servidor tem um só `nav "Principal"` e um só
   `aria-current`.
 
 Em toda largura, há um só banner e um só `nav "Principal"` na árvore de acessibilidade. O foco vai ao `h1` só na troca
-de tela, e não na primeira carga (`casca/FocoNaTrocaDeTela.tsx`).
+de tela, e não na primeira carga (`casca/FocoNaTrocaDeTela.tsx`), salvo a troca pelo histórico com a gaveta aberta,
+que deixa o foco em "Menu" (acima).
 
 **A casca não decide acesso.** Nome e papel chegam por prop do layout do servidor, e quem decide é a página (C-04).
-"Sair" (`casca/BotaoSair.tsx`) encerra a sessão por `POST` com `Origin`, como na 0.1.13, nunca por link GET.
+"Sair" encerra a sessão por `POST` com `Origin`, como na 0.1.13, nunca por link GET.
 
-Desde a 0.4.2 (ORQ-06), a tela só vai a `/entrar` quando o sair dá certo (`tentarSair`, `casca/sair.ts`). Com erro
-devolvido (429, 5xx), falha de rede ou resposta fora do formato, ela fica onde está, mostra o alerta (`role="alert"`)
-"Não foi possível sair. Sua sessão pode continuar aberta neste navegador. Tente de novo.", e o botão vira "Tentar sair
-de novo", com o foco. O limite próprio da rota está no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa). Os
-limites conhecidos do aviso estão em [Pendências](#pendências-de-interface-conhecidas).
+### Sair e o aviso de falha (0.5.0)
+
+Desde a 0.4.2 (ORQ-06), a tela só vai a `/entrar` quando o sair dá certo (`tentarSair`, `casca/sair.ts`): erro
+devolvido (429, 5xx), falha de rede ou resposta fora do formato contam como falha, e a tela fica onde está. O limite
+próprio da rota está no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa).
+
+Desde a 0.5.0 (B-4, ADR-43 e ADR-44), **o estado do Sair é da casca, e não do botão**:
+
+- `casca/useSair.ts` é o único lugar que chama o encerramento da sessão (`authClient().signOut()`) e que vai a
+  `/entrar` (`router.replace`). Só o `CabecalhoPainel` o chama, e ele repassa o mesmo estado ao menu lateral e à
+  gaveta. `casca/BotaoSair.tsx` e `casca/AvisoDoSair.tsx` só mostram o estado. Por isso, fechar a gaveta (Esc, véu,
+  "Fechar menu", item de outra tela ou voltar) durante o "Saindo…" não descarta o resultado: a resposta chega à casca,
+  que continua na tela;
+- o estado é um redutor puro (`proximoEstadoDoSair`, `casca/sair.ts`) com três fases, `parado`, `saindo` e `falhou`, e
+  três eventos, `iniciou`, `falhou` e `fechouAviso`. O sucesso não é evento: a tela vai a `/entrar`. O estado fica só
+  na memória: recarregar a página volta a "Sair", sem aviso (ADR-46);
+- uma saída por vez (`conduzirSaida`): um `ref` de "em andamento", o redutor (que ignora `iniciou` durante o
+  "Saindo…") e o botão desabilitado garantem um só `POST` de saída mesmo com cliques repetidos.
+
+O botão de saída diz "Sair" antes de qualquer tentativa, "Saindo…" (desabilitado) durante a saída e "Tentar sair de
+novo" depois da primeira falha, até a saída dar certo (`rotuloDoBotao`). Fechar o aviso não volta o botão a "Sair".
+
+**O aviso** (`AvisoDoSair`). Cada local, o cabeçalho e a gaveta, tem uma região `role="status"`, que só existe depois
+da primeira tentativa de sair: antes disso, a casca não tem região (a barra do celular continua com 56 px). O texto fica
+só na região do local ativo, a gaveta quando aberta e o cabeçalho quando fechada (`localAtivoDoAviso`,
+`conteudoDaRegiao`), e por isso há no máximo um elemento com o texto do aviso na página. O papel deixou de ser
+`alert`: o aviso é anunciado pela região `status`, sem interromper a leitura.
+
+| Momento | Região do cabeçalho | Região da gaveta (aberta) | Foco |
+|---|---|---|---|
+| Durante o "Saindo…", gaveta fechada, abaixo de 768 px | a linha "Saindo…" (14 px, peso 600, `texto-claro`), só na barra do celular (`md:hidden`) | — | onde o navegador o deixar |
+| Durante o "Saindo…", a partir de 768 px | vazia (o botão já diz "Saindo…") | — | idem |
+| Durante o "Saindo…", gaveta aberta | vazia | vazia (o botão já diz "Saindo…") | idem; a gaveta reaberta mostra "Saindo…" desabilitado |
+| Falha com a gaveta fechada, abaixo de 768 px | o aviso | — | não muda: continua onde estava (em geral, "Menu") |
+| Falha com a gaveta aberta | vazia | o aviso, sem fechar a gaveta | "Tentar sair de novo" da gaveta, como na 0.4.2 |
+| Falha a partir de 768 px | o aviso, entre a conta e o botão, como na 0.4.2 | — | "Tentar sair de novo", como na 0.4.2 |
+| Gaveta fechada com o aviso | o aviso passa ao cabeçalho | — | "Menu" |
+| Troca de tela pelo painel | o aviso continua | — | a regra de sempre (`h1` ou "Menu") |
+
+O texto do aviso é sempre a constante `TEXTOS_SAIR.falhou`, "Não foi possível sair. Sua sessão pode continuar aberta.
+Tente de novo pelo menu.", nunca nada que venha do servidor. Ele some só de dois jeitos:
+
+- **"Fechar aviso"**: o botão só de ícone ("X", `aria-hidden`), com o nome acessível "Fechar aviso"
+  (`TEXTOS_SAIR.fecharAviso`), 44 × 44 px, fundo transparente e ícone em `erro`, fica dentro da caixa e **fora** da
+  região `status`, para o anúncio ser só a frase. Depois dele, o foco vai a "Menu" na barra do celular e a "Tentar sair
+  de novo" no menu lateral e na gaveta (`destinoAoFecharAviso`), nunca ao `body`. O botão continua "Tentar sair de
+  novo";
+- **nova tentativa**: o aviso sai da tela durante o "Saindo…" e, se a saída falhar de novo, volta e é anunciado outra
+  vez, porque o texto entra de novo numa região que já existe.
+
+A caixa do aviso tem o visual do `Alerta` de erro (borda esquerda de 4 px em `erro`, fundo `erro-fundo`, texto `erro`,
+raio de campo), com margem de 16 px dos lados e 8 px embaixo na barra do celular. Como fica dentro da superfície marinho,
+a classe `superficie-clara` (`globals.css`) volta a cor do anel de foco para `acao-escura`, a do fundo claro. Com o aviso
+visível na barra do celular (atributo `data-aviso-do-sair="cabecalho"` na caixa), a regra
+`:root:has([data-aviso-do-sair='cabecalho'])`, abaixo de 768 px, passa `--altura-cabecalho` de `4rem` a `12rem`, para o
+elemento focado não ficar embaixo da barra que cresceu (WCAG 2.4.11). Fechar o aviso devolve os `4rem`. Nada anima.
+
+O que não mudou no computador (1280 × 720): o `POST` com `Origin`, o "Saindo…", a ida a `/entrar` só no sucesso, o lugar
+do aviso e o foco em "Tentar sair de novo" depois da falha. Mudaram só o papel (`status` em vez de `alert`) e o botão
+"Fechar aviso". Os limites conhecidos do aviso estão em [Pendências](#pendências-de-interface-conhecidas).
 
 ## Fila, T03 (RF-05 a RF-07)
 
@@ -297,11 +375,11 @@ barra mostra a etapa 4 feita e, sem pedido gerado do vigente, a 5 como atual: é
   `autorizar(pessoa, 'ler_pacote_decisao')`. O id vem da demanda, nunca da URL.
 - Se o DEC ou a ESP lidos não forem os mais novos da demanda, se o vigente lido não for o da demanda ou se um DEC
   aprovado não tiver opção registrada, as funções lançam `DadoIncoerenteNasEtapas`. Desde a 0.4.2 (ORQ-19), a página as
-  chama por dentro de `etapasOuIndisponivel` e abre assim mesmo: a barra mostra "Etapas indisponíveis: os dados desta
-  demanda estão incoerentes.", e o cartão mostra "Próxima ação indisponível." e "Os dados desta demanda estão
-  incoerentes. O restante da página continua valendo. Avise o responsável técnico.", sem etapa, estado, id nem link
-  (`TEXTOS_ETAPAS_INDISPONIVEIS`). O log é `painel_etapas_incoerentes`, com a rota e, em `codigoErro`, o motivo
-  (`esp_mais_nova`, `dec_mais_novo`, `dec_vigente` ou `dec_sem_opcao`), sem o id da demanda. Outro erro continua indo à
+  chama por dentro de `etapasOuIndisponivel` e abre assim mesmo: a barra mostra "Etapas indisponíveis: alguns dados
+  desta demanda se contradizem.", e o cartão mostra "Próxima ação indisponível." e "Alguns dados desta demanda se
+  contradizem. O resto da página continua valendo. Avise o responsável técnico.", sem etapa, estado, id nem link
+  (`TEXTOS_ETAPAS_INDISPONIVEIS`; a barra e o detalhe com os textos revistos na 0.5.0, T-04). O log é
+  `painel_etapas_incoerentes`, com a rota e, em `codigoErro`, o motivo (`esp_mais_nova`, `dec_mais_novo`, `dec_vigente` ou `dec_sem_opcao`), sem o id da demanda. Outro erro continua indo à
   tela de erro.
 
 **Demanda do Awave** (desde a 0.3.0, RF-06 e RF-10 do pedido 0016; regra do servidor no
@@ -499,6 +577,47 @@ Status ou id fora da lista fazem a página mostrar a tela de erro, sem o valor n
 
 O 409 do S-01 continua sem id e sem nome. Os 409 aparecem na T11 depois de "Não foi possível concluir: ".
 
+## Textos revistos (0.5.0)
+
+Pedido `DEC-DEM-20261214-0021-v1` (ORQ-25), RF-07 e RF-08 dele. A `ux-ui-design` passou de uma vez pelos textos que
+esperavam revisão desde a 0.1.6 (inventário T-01 a T-13, `03-ux-ui-design.md` do pedido, seções 7 e 8). Os textos
+entraram só por literal, nas constantes que já existiam (ADR-45): nenhuma condição, rota, status, código de erro,
+chave de resposta ou ordem de linha mudou. A única chave nova é `TEXTOS_SAIR.fecharAviso`, do controle novo do Sair. O
+`src/components/textos-0021.test.ts` lê a própria 03 e confere cada constante por igualdade exata, e as duas cópias do
+422 sem a confirmação (`MENSAGENS_PEDIDO.semConfirmacao` em `conferir.ts` e `MENSAGENS_PEDIDO_DO_SERVIDOR.semConfirmacao`
+em `dados-do-pedido.ts`) são iguais. Os 409 e o 422 continuam na T11 depois de "Não foi possível concluir: ", sem id e
+sem nome; o `/construir` decide pelo status e não lê a `mensagem`.
+
+| # | Onde aparece | Constante (arquivo) | Texto desde a 0.5.0 |
+|---|---|---|---|
+| T-01 | T11, alerta do aprovar (409) | `MENSAGENS_DECISAO.aguardaConfirmacao` (`src/modules/pacotes-decisao/decidir.ts`) | "a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois aprove o pacote." |
+| T-02 | T11, seção do pedido (409) | `MENSAGENS_PEDIDO.aguardaConfirmacao` (`src/modules/pedido-construcao/conferir.ts`) | "a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois gere o Pedido de Construção." |
+| T-03 | Casca: aviso do Sair | `TEXTOS_SAIR.falhou` (`src/components/casca/sair.ts`) | "Não foi possível sair. Sua sessão pode continuar aberta. Tente de novo pelo menu." ("Sair", "Saindo…" e "Tentar sair de novo" mantidos) |
+| T-03 | Casca: botão de fechar o aviso (novo) | `TEXTOS_SAIR.fecharAviso` | "Fechar aviso" |
+| T-04 | T05, barra indisponível | `TEXTOS_ETAPAS_INDISPONIVEIS.barra` (`src/components/dados-das-etapas.ts`) | "Etapas indisponíveis: alguns dados desta demanda se contradizem." |
+| T-04 | T05, cartão indisponível | `TEXTOS_ETAPAS_INDISPONIVEIS.detalhe` | "Alguns dados desta demanda se contradizem. O resto da página continua valendo. Avise o responsável técnico." ("Próxima ação indisponível." mantido) |
+| T-05 | T11, alerta do decidir (409) | `MENSAGENS_DECISAO.demandaFinal` | "a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não pode mais ser decidido." |
+| T-05 | T11, seção do pedido (409) | `MENSAGENS_PEDIDO.demandaFinal` | "a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não gera mais o Pedido de Construção." |
+| T-06 | T11, alerta do aprovar (409) | `MENSAGENS_DECISAO.desatualizado` | "o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo." |
+| T-06 | T11, seção do pedido (409) | `MENSAGENS_PEDIDO.desatualizado` | "o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para gerar o pedido, crie e aprove um pacote novo." |
+| T-07 | T11, seção do pedido | `TEXTOS_PEDIDO.avisoDadoPessoal`, `.confirmacao`, `ORIENTACAO.nome`, `ORIENTACAO.demanda` e as duas cópias de `semConfirmacao` (`src/components/dados-do-pedido.ts`, `conferir.ts`) | os textos estão no [cap. 05](05-pedido-de-construcao.md#na-t11) e em [Corrigir uma recusa](05-pedido-de-construcao.md#corrigir-uma-recusa); ficam `TEXTOS_PEDIDO.semConfirmacao` ("Marque a confirmação para gerar o pedido."), `TEXTOS_PEDIDO.orientacao` e `ORIENTACAO.esp`, `.risco` e `.decisao` |
+| T-08 | T04 e T06 (dica); T04, modo agente (aviso) | `TEXTOS_DEMANDA.dicaNome` e `.avisoMinimizacao` (`src/components/dados-da-demanda.ts`) | os textos estão no [cap. 06](06-agentes-de-ia.md#rf-20-minimização), com os mesmos limites de antes |
+| T-09 | T01, passos 1 e 2; T02 | `MENSAGENS_ENTRAR.muitasTentativas` (`src/lib/auth-cliente.ts`) | "Muitas tentativas. Por segurança, o acesso fica bloqueado por até 15 minutos. Espere e tente de novo." |
+| T-11 | T02, falha ao copiar a chave ou os códigos | `MENSAGENS_2FA.naoCopiou` (`src/lib/auth-cliente.ts`) | "Não foi possível copiar. Selecione o texto e copie com Ctrl+C." |
+
+- **T-09 muda sentido, aceito por Fabiano em 14/12/2026** (Parada 1 do pedido). O texto de antes prometia uma espera
+  menor que o bloqueio real: o limite por IP dura 60 s, e o bloqueio da verificação por conta dura 15 min
+  (`bloqueio-verificacao.ts`, [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa)). Um texto só vale para os dois
+  429, sem ramo pelo `code`. Todos os outros itens são "só forma": a mesma regra e o mesmo fato, com outra redação.
+- **T-10 fica fora do escopo:** a T02 não tem texto próprio para a senha vazia, que vai ao servidor e volta "Senha
+  incorreta.". Um texto próprio pediria validação nova no cliente. O 429 da T02 já sai pelo T-09.
+- **T-12, só documentação:** não há estado de carregando com esqueleto no QR da T02, na T05 nem na T06: essas páginas
+  chegam prontas do servidor, e o desenho que os previa deixou de valer. A fila mantém o esqueleto e o "Carregando
+  demandas…" da troca de filtro, que a 0.2.0 implementou ([Fila](#fila-t03-rf-05-a-rf-07)).
+- **T-13, todos mantidos:** os textos usados na T03, T05, T07, T11 e T12 que não estavam no desenho do pedido 0001
+  (entregas T38, T41, T43 e T45) ficam aprovados como estão (03 do pedido 0021, seção 8.3). A cor do alerta de
+  conflito da T07 na T05 (erro) também fica.
+
 ## Telas públicas e demais telas (RF-13, RF-14)
 
 **Moldura pública** (`src/components/casca/MolduraPublica.tsx`): vale para T01, T02, Sem permissão, a tela de erro e
@@ -602,10 +721,38 @@ vigor" do seed fictício. O e2e grava em duas delas: para repetir o roteiro manu
 lateral e pela gaveta: o aviso, o foco no botão, a sessão ainda válida, o axe sem violação e, sem a falha, a saída. O
 estado "indisponível" da T05 não tem e2e.
 
+**Desde a 0.5.0** (RNF-01 e RNF-06 do pedido 0021):
+
+- `e2e/casca-sair-falha.spec.ts` procura o aviso por `role="status"` (era `alert`) e confere que há um elemento só
+  com o texto dele;
+- `e2e/casca-voltar.spec.ts` e `e2e/casca-voltar-qa.spec.ts`: em 390 × 844, o voltar e o avançar com a gaveta aberta,
+  com troca de caminho, só de consulta e só de fragmento, fecham a gaveta em até 1 s, a página rola e o foco fica em
+  "Menu"; abrir e fechar a gaveta pelos controles não deixa entrada no histórico. As entradas do histórico vêm de
+  navegação do próprio app, nunca de `page.goto`, para o teste provar o `popstate`, e não uma recarga;
+- `e2e/casca-sair-estado.spec.ts` e `e2e/casca-sair-estado-qa.spec.ts`: a resposta da saída fica retida até o teste
+  soltá-la; fechar a gaveta (Esc, véu, "Fechar menu", item de outra tela) no "Saindo…" e depois falhar mostra o aviso no
+  `banner` com `role="status"`, sem mover o foco; a gaveta reaberta mostra "Saindo…" desabilitado; o sucesso leva a
+  `/entrar` e o cookie antigo recebe 401; o duplo clique faz um `POST` só;
+- `e2e/casca-aviso-do-sair.spec.ts` e `e2e/casca-aviso-do-sair-qa.spec.ts`: o aviso atravessa a troca de tela, some
+  por "Fechar aviso" (clique, Enter e Espaço) com o foco no lugar certo, volta e é anunciado na segunda falha, tem
+  44 px e o anel do claro, e um marcador fictício no corpo do 500 não aparece na tela;
+- `e2e/axe-todas.spec.ts` roda o axe em 390 × 844 com a gaveta aberta de T04 a T12 e no 404 do painel (a T03 já
+  rodava), e os e2e do Sair rodam o axe com o aviso visível em 1280 × 720 e em 390 × 844, com a gaveta fechada e
+  aberta, e com a linha "Saindo…" na barra;
+- sem DOM no teste de unidade: a lógica do Sair e do voltar fica em funções puras (`casca/sair.ts` e `casca/voltar.ts`),
+  com os testes `sair.test.ts`, `sair-qa.test.ts`, `sair-casca-qa.test.ts`, `voltar.test.ts`, `voltar-qa.test.ts`,
+  `aviso-do-sair.test.ts` e `aviso-do-sair-qa.test.ts`; `test/estatico/contraste-tokens.test.ts` mede `acao-escura` e
+  `erro` sobre `erro-fundo`;
+- a guarda estática `test/estatico/casca.test.ts` (CV-16) passa a exigir que `useSair.ts` seja o único arquivo da
+  casca com o encerramento da sessão e ganha uma nona regra, que reprova `pushState`, `replaceState`, `history.state` e
+  `postMessage` na casca. Os testes de segurança deste pedido entraram no piso de asserções
+  (`test/estatico/piso-de-assercoes.test.ts`).
+
 ## Capturas de tela
 
 As nove capturas ficam em `docs/manual-tecnico/capturas/`, com tela e largura no nome. Todas usam só o seed fictício,
-com contas "Pessoa Ficticia …", títulos com "(fictício)" e o repositório fictício `painel-ficticio`.
+com contas "Pessoa Ficticia …", títulos com "(fictício)" e o repositório fictício `painel-ficticio`. Elas não foram
+regravadas na 0.5.0: mostram os textos anteriores a ela, e nenhuma mostra o aviso do Sair.
 
 Quem grava é o `e2e/capturas.spec.ts`, com as regras em `e2e/capturas.ts`:
 
@@ -684,16 +831,41 @@ testes exibe o formato americano no campo nativo de data (QF-0015-03). No Chrome
 
 ## Pendências de interface conhecidas
 
+Da 0.5.0 (pedido 0021):
+
+- **UAT em celular real (CA-01.6):** o voltar com a gaveta aberta foi provado no Chromium, em 390 × 844. No aparelho
+  falta o roteiro de aceite de Fabiano (`07-qa-funcional.md` do pedido, seção 5): no Chrome do Android, o voltar do
+  aparelho; no Safari do iOS, o gesto de voltar, a barra com o aviso, a folga de `12rem` e o anúncio do `role="status"`.
+- **Anúncio ao fechar a gaveta com o aviso (EXP-01):** o texto passa da região da gaveta à do cabeçalho, e o leitor de
+  tela pode ler o aviso de novo. Do mesmo jeito, reabrir ou fechar a gaveta com o aviso monta a região já com o texto,
+  e a região que nasce com texto pode não ser anunciada (B-02 da revisão). A falha durante o "Saindo…", caso principal,
+  é anunciada. Consequência aceita da ADR-44; se incomodar, é pedido próprio.
+- **Salto da barra atrás do véu (EXP-02):** com o aviso na barra, abrir a gaveta tira o aviso do cabeçalho, e a barra e
+  a folga encolhem; ao fechar, crescem de novo. Observação de uso para a `ux-ui-design`, sem defeito reproduzido.
+- **"Tente de novo pelo menu" no computador (EXP-11):** no menu lateral, o botão fica logo abaixo do aviso. Observação
+  para a `ux-ui-design`; o texto foi aprovado.
+- **Vão de 8 px** no menu lateral durante o "Saindo…": a linha "Saindo…" é `md:hidden`, mas a caixa dela mantém a folga
+  de baixo (Minor da revisão da T03).
+- **B-01 da revisão (D-01):** sem tempo limite no encerramento da sessão no cliente. Se o `signOut` der certo e a ida a
+  `/entrar` não concluir (a rede cai na navegação), o botão fica em "Saindo…" até recarregar a página. Entra com o R-04
+  e o B-2, num pedido futuro.
+- **D-02:** o aviso do Sair não sobrevive à recarga da página (ADR-46).
+- **D-03:** a casca tem dois padrões de anúncio (a região `status` do Sair e a `RegiaoAviso` das telas).
+- **B-03 e B-04 da revisão (reforço da guarda estática):** a checagem "sem link" de `CabecalhoPainel.tsx` e
+  `GavetaMenu.tsx` usa `\bhref\s*=`, e a nona regra de `casca.test.ts` só vê `history` com ponto (`history['pushState']`
+  escaparia). Sem defeito no código de hoje.
+- **T-10** continua fora: a T02 não tem texto próprio para a senha vazia ([Textos revistos](#textos-revistos-050)).
+
 Da 0.4.2 (pedido 0020):
 
 - **B-3:** se o banco falhar ao apagar a sessão, o Better Auth responde sucesso, e o aviso do "Sair" não aparece.
-- **B-4:** no celular, fechar a gaveta durante o "Saindo…" descarta o aviso de falha, porque o conteúdo dela é
-  desmontado.
-- Na segunda falha seguida do "Sair", o aviso continua com o mesmo texto, e o leitor de tela pode não anunciá-lo de
-  novo (por leitura, sem teste).
+- **B-4 (fechou na 0.5.0):** fechar a gaveta durante o "Saindo…" descartava o aviso de falha. Agora o estado do Sair é
+  da casca ([Sair e o aviso de falha](#sair-e-o-aviso-de-falha-050)).
+- **Segunda falha não anunciada (fechou na 0.5.0):** o aviso sai da tela durante a nova tentativa e volta com a nova
+  falha, numa região que já existe, e é anunciado de novo.
 - O estado "indisponível" da T05 não tem e2e nem medida de contraste; a cobertura é a dos testes de página.
-- Os textos novos (os dois 409 da confirmação, o aviso do "Sair" e os de indisponível) esperam a revisão da
-  `ux-ui-design`.
+- **Textos da 0.4.2 (fechou na 0.5.0):** os dois 409 da confirmação (T-01, T-02), o aviso do "Sair" (T-03) e os de
+  indisponível (T-04) foram revistos pela `ux-ui-design` ([Textos revistos](#textos-revistos-050)).
 
 Da 0.4.1 (pedido 0018):
 
@@ -723,8 +895,8 @@ Da 0.2.0 (pedido 0015):
   diferentes. Segue o RF-06 aprovado. A proposta é trocar o texto ou a regra, por decisão de Fabiano.
 - **R-02 da revisão (resolvida na 0.4.2):** dado inconsistente (DEC aprovado sem opção) derrubava a T05 inteira. Agora
   só a barra e a Próxima ação ficam indisponíveis ([Demanda, T05](#demanda-t05-rf-08-a-rf-10)).
-- **R-03 da revisão:** com o gesto de voltar do celular, a gaveta fica aberta e a página não rola
-  (`GavetaMenu.tsx:112`).
+- **R-03 da revisão (fechou na 0.5.0):** com o gesto de voltar do celular, a gaveta ficava aberta e a página não
+  rolava. Agora a gaveta fecha na volta e no avanço do histórico ([Casca e gaveta](#casca-e-gaveta-rf-03-rf-04)).
 - **Sem JavaScript:** os contadores não filtram (EX-06 da `07-qa-funcional.md`), e o formulário deles perde o `limit`
   (R-06, `ContadoresDaFila.tsx:93`). A decisão está com o `tech-lead`.
 - **R-05:** o Enter num campo da T11 envia pelo "Aprovar", passando pela validação e pelo diálogo, que abre com o foco
@@ -736,28 +908,27 @@ Da 0.2.0 (pedido 0015):
 - **Marca:** o bloco "WS" ainda precisa ser conferido pelo `marketing-comunicacao` contra o manual de marca. Se for
   vetado, a troca é só no `MarcaWs`.
 
-De antes da 0.2.0, sem mudança:
+De antes da 0.2.0:
 
-- Textos para a `ux-ui-design`: QF-01 a QF-04 e D-01 a D-06 do `07-qa-funcional.md` (por exemplo, o bloqueio de
-  15 minutos anunciado como "Aguarde um minuto"), e as mensagens de 409 da decisão e do pedido desatualizado.
+- **Textos do pedido 0001 (fecharam na 0.5.0, salvo os que não são texto):** QF-01 e D-01 (o 429 da T01, T-09), D-03
+  (a falha ao copiar, T-11), D-04 (os esqueletos que nunca aparecem, T-12), D-05 (textos usados fora do desenho, T-13)
+  e as mensagens de 409 da decisão e do pedido desatualizado (T-06) foram revistos
+  ([Textos revistos](#textos-revistos-050)). Continuam abertos o D-02 (T-10, fora do escopo) e os que não são texto:
+  QF-02 (o voltar descarta formulário sem confirmação), QF-03 (o "Baixar" por `Blob`), QF-04 (anúncio da segunda
+  cópia do JSON) e D-06 (escolha de modelo na T12), do `07-qa-funcional.md` do pedido 0001.
 - Desde a 0.1.6 (B-4): os dois textos de 409 de demanda em status final, que a T11 mostra depois de "Não foi possível
   concluir: " ([cap. 04](04-versoes-e-decisao.md#rf-13-decisão) e [cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)),
-  foram escritos na triagem e esperam a revisão da `ux-ui-design`. A T11 não esconde as ações de decisão nem a seção do
-  pedido quando a demanda está em status final; esconder é decisão da `ux-ui-design`.
-- Desde a 0.1.10 (M-1 da revisão do 0009), a dica do campo "Nome do solicitante" (T04 e T06) e o aviso de minimização
-  do modo agente (T04) têm texto novo (`dicaNome` e `avisoMinimizacao` em `src/components/dados-da-demanda.ts`;
-  [cap. 06](06-agentes-de-ia.md#rf-20-minimização)). Desde a 0.1.11 (B-4 da revisão do 0011), o aviso diz "cada
-  parte com 3 letras ou mais, fora partículas como dos, das e Júnior, quando escrita com inicial maiúscula", e a dica
-  diz que o sistema não troca "a parte do nome escrita toda em minúscula". Os textos foram escritos na triagem, e o
-  exemplo de partícula foi ajustado na revisão de segurança ("da" tem 2 letras e já fica de fora pelo mínimo). Esperam
-  a revisão da `ux-ui-design`. Nenhum e2e fixa essas frases; elas são conferidas em `dados-da-demanda.test.ts` e
-  `formularios.test.ts`.
-- Desde a 0.1.12 (D1 e D3 do 0013), a T11 tem textos novos na seção do pedido: o aviso de C-28, o rótulo da caixa de
-  confirmação, o erro da caixa ("Marque a confirmação para gerar o pedido.") e as linhas da orientação do 422
-  (`TEXTOS_PEDIDO` e `orientacaoDoPedido` em `src/components/dados-do-pedido.ts`;
-  [cap. 05](05-pedido-de-construcao.md#corrigir-uma-recusa)). Foram escritos na triagem e esperam a revisão da
-  `ux-ui-design`. A linha "Título e descrição …: corrija na demanda, em "Editar dados"." não diz que a edição só vale
-  para um DEC novo; desde a 0.1.13, a linha 6 diz que o pacote novo, aprovado, substitui este.
+  **fecharam na 0.5.0** (T-05). Continua aberto: a T11 não esconde as ações de decisão nem a seção do pedido quando a
+  demanda está em status final; esconder é decisão da `ux-ui-design`.
+- Desde a 0.1.10 (M-1 da revisão do 0009) e a 0.1.11 (B-4 da revisão do 0011), a dica do campo "Nome do solicitante"
+  (T04 e T06) e o aviso de minimização do modo agente (T04), escritos na triagem, esperavam a revisão da
+  `ux-ui-design`. **Fecharam na 0.5.0** (T-08, [cap. 06](06-agentes-de-ia.md#rf-20-minimização)), com os mesmos
+  limites. Nenhum e2e fixa essas frases; elas são conferidas em `dados-da-demanda.test.ts`, `formularios.test.ts` e
+  `textos-0021.test.ts`.
+- Desde a 0.1.12 (D1 e D3 do 0013), os textos da seção do pedido na T11 (o aviso de C-28, o rótulo da caixa, o erro
+  da caixa e as linhas da orientação do 422, em `src/components/dados-do-pedido.ts`), escritos na triagem, **fecharam na
+  0.5.0** (T-07, [cap. 05](05-pedido-de-construcao.md#corrigir-uma-recusa)). A linha 2 da orientação passou a dizer que
+  o pacote guarda a cópia antiga e não muda com a edição da demanda.
 - Os textos da 0.1.13 (pedido 0014) que esperavam a revisão da `ux-ui-design` (o selo, o aviso e o link do DEC
   substituído, a linha 6 da orientação, o 409 do substituído no gerar, a frase do histórico e o 409 do S-01) e os três
   avisos que a T11 não mostrava **fecharam na 0.4.1** ([Avisos da vigência e Arquivar](#avisos-da-vigência-e-arquivar-041)).
