@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "verificacoes": [
+    {
+      "nome": "ramo",
+      "ok": true,
+      "detalhe": "construcao/DEC-DEM-20261214-0021-v1"
+    },
+    {
+      "nome": "arvore_limpa",
+      "ok": true,
+      "detalhe": "limpa"
+    },
+    {
+      "nome": "versao",
+      "ok": true,
+      "detalhe": "0.4.2 → 0.5.0"
+    },
+    {
+      "nome": "changelog",
+      "ok": true,
+      "detalhe": "seção 0.5.0"
+    },
+    {
+      "nome": "ci",
+      "ok": true,
+      "detalhe": ".github/workflows/ci.yml"
+    },
+    {
+      "nome": "remoto",
+      "ok": true,
+      "detalhe": "github.com/wsssistemas2626-crypto/ws-orquestrador-demandas"
+    },
+    {
+      "nome": "test",
+      "ok": true,
+      "detalhe": "9636 passed (9636)"
+    },
+    {
+      "nome": "lint",
+      "ok": true,
+      "detalhe": "limpo"
+    },
+    {
+      "nome": "typecheck",
+      "ok": true,
+      "detalhe": "limpo"
+    },
+    {
+      "nome": "mesmo_codigo",
+      "ok": true,
+      "detalhe": "f5a85cf do início ao fim"
+    }
+  ],
+  "pedido": "DEC-DEM-20261214-0021-v1",
+  "nome": "verificar",
+  "sha": "f5a85cf4301e92cf1a77282ffd0ee7dd5b8d56cf",
+  "ambiente": "",
+  "em": "2026-12-15T01:22:12.040Z"
+}
