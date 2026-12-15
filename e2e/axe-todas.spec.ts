@@ -431,9 +431,13 @@ test('T12 Agentes e teto: inicial, com erro de teto, com o diálogo de ligar e n
 // 0.5.0 (T06 do DEC-DEM-20261214-0021-v1; RNF-01): em 390 × 844, cada tela da casca com a gaveta do menu aberta (a T03
 // já roda assim, acima), e o 404 do painel também com a gaveta fechada. Só GET e telas abertas; nada é gravado. A
 // gaveta não existe a partir de 768 px: lá, "aberta e fechada" vale só para o celular.
-async function axeComAGaveta(page: Page, caminho: string, rotulo: string): Promise<void> {
+// 06-T06-testes (qa-automacao): o `h1` esperado de cada tela é conferido por extenso antes de abrir a gaveta. Só com o
+// `h1` visível, um endereço que caísse no 404 ("Página não encontrada" também é um `main h1`) passaria com o rótulo da
+// tela errada, e o axe mediria o 404 no lugar dela.
+async function axeComAGaveta(page: Page, caminho: string, rotulo: string, titulo: string | RegExp): Promise<void> {
   await page.goto(caminho);
   await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('main h1')).toHaveText(titulo);
   await abrirGaveta(page);
   await semViolacoes(page, `${rotulo} com a gaveta aberta (390 × 844)`);
 }
@@ -445,25 +449,25 @@ test.describe('gaveta aberta em 390 × 844 (RNF-01 da 0.5.0)', () => {
     await entrarComo(page, 'cto');
     const bug = await demandaDoSeed(page, 'bug');
     const melhoria = await demandaDoSeed(page, 'melhoria');
-    await axeComAGaveta(page, '/demandas/nova', 'T04');
-    await axeComAGaveta(page, `/demandas/${bug}`, 'T05');
-    await axeComAGaveta(page, `/demandas/${bug}/editar`, 'T06');
-    await axeComAGaveta(page, `/demandas/${melhoria}/especificacoes/nova`, 'T07');
+    await axeComAGaveta(page, '/demandas/nova', 'T04', 'Nova demanda');
+    await axeComAGaveta(page, `/demandas/${bug}`, 'T05', SEED.bug);
+    await axeComAGaveta(page, `/demandas/${bug}/editar`, 'T06', 'Editar dados da demanda');
+    await axeComAGaveta(page, `/demandas/${melhoria}/especificacoes/nova`, 'T07', 'Nova versão da especificação técnica');
   });
 
   test('T08, T09, T10 e T11', async ({ page }) => {
     await entrarComo(page, 'cto');
     const bug = await demandaDoSeed(page, 'bug');
     const melhoria = await demandaDoSeed(page, 'melhoria');
-    await axeComAGaveta(page, `/demandas/${melhoria}/pareceres-risco/novo`, 'T08');
-    await axeComAGaveta(page, `/demandas/${bug}/pacotes-decisao/novo`, 'T09');
-    await axeComAGaveta(page, `/especificacoes/ESP-${bug}-v1`, 'T10');
-    await axeComAGaveta(page, `/pacotes-decisao/DEC-${bug}-v1`, 'T11');
+    await axeComAGaveta(page, `/demandas/${melhoria}/pareceres-risco/novo`, 'T08', 'Novo parecer de risco');
+    await axeComAGaveta(page, `/demandas/${bug}/pacotes-decisao/novo`, 'T09', 'Novo pacote de decisão');
+    await axeComAGaveta(page, `/especificacoes/ESP-${bug}-v1`, 'T10', `Especificação técnica v1 — ${SEED.bug}`);
+    await axeComAGaveta(page, `/pacotes-decisao/DEC-${bug}-v1`, 'T11', /^Decisão: /);
   });
 
   test('T12 e o 404 do painel (também com a gaveta fechada)', async ({ page }) => {
     await entrarComo(page, 'cto');
-    await axeComAGaveta(page, '/configuracao/agentes', 'T12');
+    await axeComAGaveta(page, '/configuracao/agentes', 'T12', 'Agentes e teto de gasto');
     await page.goto('/demandas/DEM-20000101-0001');
     await expect(page.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeVisible();
     await semViolacoes(page, '404 do painel com a gaveta fechada (390 × 844)');
