@@ -25,12 +25,12 @@
     {
       "nome": "mesmo_codigo",
       "ok": true,
-      "detalhe": "f5a85cf do início ao fim"
+      "detalhe": "55290cc do início ao fim"
     }
   ],
   "pedido": "DEC-DEM-20261214-0021-v1",
   "nome": "homologar",
-  "sha": "f5a85cf4301e92cf1a77282ffd0ee7dd5b8d56cf",
+  "sha": "55290cc6f9d362f3487f8bebadefa0ccd9a50636",
   "ambiente": "",
-  "em": "2026-12-15T01:41:49.970Z"
+  "em": "2026-12-15T11:21:15.562Z"
 }

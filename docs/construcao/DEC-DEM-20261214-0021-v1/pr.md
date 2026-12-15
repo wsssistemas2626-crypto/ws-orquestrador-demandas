@@ -1,6 +1,6 @@
 # Orquestrador 0.5.0: gaveta que fecha com o voltar, aviso do Sair no cabeçalho e passada de textos (DEC-DEM-20261214-0021-v1)
 
-Cadeia completa (melhoria), risco baixo, **sem migration, sem rota e sem dependência nova**. Base: `main` da 0.4.2
+Cadeia completa (melhoria), risco baixo, **sem migration, sem rota e sem dependência nova** (só a atualização do `cross-spawn` no lockfile, abaixo). Base: `main` da 0.4.2
 (`7053565`). Aprovado por Fabiano (CTO) em 14/12/2026. É também o 2º pedido de medição do gancho do /construir
 (CA-P6-13).
 
@@ -11,6 +11,7 @@ Cadeia completa (melhoria), risco baixo, **sem migration, sem rota e sem depend�
 | R-03 (ORQ-29) | No celular, a gaveta do menu fecha com o voltar ou o avançar do navegador e com o gesto ou o botão do aparelho; a página volta a rolar e o foco volta a "Menu". Sem entrada nova no histórico (ADR-41, ADR-42) |
 | B-4 | O estado do Sair sai da gaveta e passa à casca (`useSair`, redutor puro em `sair.ts`). Fechar a gaveta durante o "Saindo…" não descarta mais o aviso de falha, que aparece no cabeçalho com `role="status"` e o botão "Fechar aviso"; a segunda falha é anunciada de novo (ADR-43, ADR-44) |
 | ORQ-25 | Passada da `ux-ui-design` nos textos pendentes T-01 a T-13, só por literal: 409 de decidir e de gerar, seção do pedido (C-28), minimização, "indisponível" da T05, copiar da T02 e o 429 do login (**T-09, muda sentido, aceito por Fabiano na P1**: "bloqueado por até 15 minutos"). T-10 ficou fora do escopo (pediria validação nova) |
+| Lockfile | `cross-spawn` 7.0.6 → 7.1.2 (dependência de desenvolvimento via testcontainers e glob): o primeiro CI deste PR caiu no `pnpm audit --audit-level high` por 1 crítica e 2 altas novas, só de Windows. Decisão de Fabiano na P3: corrigir neste PR, só esse pacote, sem override. Só 4 linhas do `pnpm-lock.yaml` mudaram; `package.json` igual |
 | Testes | Guarda CV-16 com o dono novo do `signOut` e uma regra nova contra `history`/`postMessage`; e2e do voltar e do Sair com a gaveta; axe em todas as telas nos dois tamanhos, com a gaveta aberta e com o aviso |
 
 Spec: `docs/superpowers/specs/2026-12-14-ws-orquestrador-demandas-gaveta-sair-textos-design.md`. Plano:
@@ -31,11 +32,13 @@ Spec: `docs/superpowers/specs/2026-12-14-ws-orquestrador-demandas-gaveta-sair-te
 | 07 QA funcional | qa-funcional | 7 |
 | 08 revisão | maestro | 5 |
 | 09 entrega | devops-sre | 37 |
+| P3 → 09 (cross-spawn) | devops-sre | 10 |
 | 10 documentação | documentacao-tecnica | 10 |
-| **Total** | 79 passagens | **541 min de agentes** |
+| **Total** | 87 passagens | **551 min de agentes** |
 
-Bloqueios: 25 passagens de bloqueio, todas por leitura fora da lista do agente; 22 liberadas pelo maestro (regra de
-25/10) e 3 por Fabiano. Nenhum comando perigoso. O cruzamento da entrega com o registro do gancho (CA-P6-13, passo 3)
+Bloqueios: 25 passagens de bloqueio por leitura fora da lista do agente (22 liberadas pelo maestro pela regra de 25/10
+e 3 por Fabiano), mais o CI da P3 e o `--depth Infinity` que o pnpm recusou. O `pnpm update` do `cross-spawn` foi
+pré-liberado por Fabiano. Nenhum comando perigoso. O cruzamento da entrega com o registro do gancho (CA-P6-13, passo 3)
 saiu limpo em todas as versões: nenhum comando omitido nem inventado.
 
 ## Verificar
@@ -43,9 +46,9 @@ saiu limpo em todas as versões: nenhum comando omitido nem inventado.
 | Verificação | Resultado | Detalhe |
 |---|---|---|
 | ramo, árvore, versão, changelog, ci, remoto | ok | 0.4.2 → 0.5.0 |
-| test | ok | 9636 de 9636 |
+| test | ok | 9639 de 9639 |
 | lint, typecheck | ok | limpos |
-| mesmo código | ok | `f5a85cf` do início ao fim |
+| mesmo código | ok | `55290cc` do início ao fim (verificar, homologar e ensaiar-rollback refeitos depois do lockfile) |
 
 ## Homologar
 
@@ -89,7 +92,9 @@ abertos:
   webhook).
 - UAT em celular real (CA-01.6): no Android, o voltar do aparelho fecha só o diálogo; no iPhone, o gesto fecha e volta a
   tela. A homologação cobre o Chromium, não os aparelhos.
-- Fora deste pedido: `pnpm audit --prod` com 15 moderados (7 do `next` até 16.4.4, corrigidos na 16.4.5); pedido
+- O CHANGELOG 0.5.0 ainda não cita a atualização do `cross-spawn` (a volta da P3 foi só à 09): entra numa linha na
+  próxima versão ou à mão antes do merge.
+- Fora deste pedido: `pnpm audit` com 15 moderados (7 do `next` até 16.4.4, corrigidos na 16.4.5); pedido
   próprio recomendado.
 - Depois do merge: fechar R-03 (ORQ-29), B-4 e ORQ-25 na lista de débito técnico.
 
