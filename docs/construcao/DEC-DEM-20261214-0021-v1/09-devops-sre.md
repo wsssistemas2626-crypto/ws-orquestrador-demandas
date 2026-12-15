@@ -2,77 +2,81 @@
 pedido: DEC-DEM-20261214-0021-v1
 etapa: 09-entrega
 agente: devops-sre
-leu: [contrato-passagem.md, 09-devops-sre.md (entrega da volta anterior), pnpm-lock.yaml (só as linhas do cross-spawn)]
-status: bloqueado
-proximo: devops-sre
+leu: [contrato-passagem.md, 09-devops-sre.md (entrega da volta anterior), pnpm-lock.yaml (diff e linhas do cross-spawn)]
+status: pronto
+proximo: documentacao-tecnica
 devolvido_para: null
 ---
 ## Entrega
 
 ### Volta de correção do `pnpm audit` (PR #22)
 
-Esta volta não chegou ao fim. O primeiro comando liberado por Fabiano foi recusado pelo próprio pnpm antes de resolver
-qualquer coisa, e por isso nada mudou no repositório.
+O `cross-spawn` passou de 7.0.6 para **7.1.2** no `pnpm-lock.yaml`. Nada mais mudou. Nesta volta usei o comando
+liberado por Fabiano com `--depth 9999`, no lugar do `--depth Infinity` que o pnpm 12.6.0 tinha recusado na volta
+anterior. O `pnpm audit --audit-level high` agora passa.
 
 | Verificação | Resultado |
 |---|---|
-| Lockfile antes | `cross-spawn@7.0.6` em `pnpm-lock.yaml` nas linhas 2300 e 5846 (pacotes e snapshots), usado nas linhas 6333 e 6444 |
-| `pnpm -C <repo> update cross-spawn --depth Infinity` | **recusado pelo pnpm, saída 2**: `error: invalid value 'Infinity' for '--depth <DEPTH>': invalid digit found in string`. O pnpm instalado aqui só aceita número em `--depth`. Nada foi resolvido nem gravado |
-| `git status --short` depois | só `docs/construcao/DEC-DEM-20261214-0021-v1/passagens.jsonl` (do maestro, já estava assim). `package.json` e `pnpm-lock.yaml` sem mudança |
-| `pnpm -C <repo> audit --audit-level high` | **falha, saída 1**: 18 vulnerabilidades, **1 crítica, 2 altas e 15 moderadas**. A crítica e as duas altas são todas do `cross-spawn`, por `testcontainers > archiver > … > glob > foreground-child > cross-spawn` (31 caminhos, todos de desenvolvimento). As 15 moderadas não travam o `--audit-level high` |
-| `pnpm test`, `pnpm lint`, `pnpm typecheck` | **não rodados nesta volta**: sem mudança no lockfile, não havia o que verificar de novo. Os da volta anterior (9632 de 9632, lint e typecheck limpos, commit `b390e38`) seguem valendo para o código atual |
+| `pnpm -C <repo> update cross-spawn --depth 9999` | ok, saída 0, pnpm v12.6.0, `Packages: +3 -1`, `Done in 10.9s`. Dois avisos de pacote obsoleto (`eslint@9.39.5`, `@esbuild-kit/*`, `glob@10.5.0`) que já existiam e não foram alterados |
+| `git diff --stat` | só `pnpm-lock.yaml`, 5 linhas a mais e 5 a menos |
+| `git diff -- package.json` | vazio: o `package.json` não mudou |
+| Diff do lockfile | só as 4 linhas do `cross-spawn`: a chave e o integrity em `packages` (linha 2300), a chave em `snapshots` (5846) e as referências em `eslint` (6333) e em `foreground-child@3.3.1` (6444). Nenhum outro pacote mudou de versão |
+| Entradas do `cross-spawn` | todas as 4 estão em `7.1.2`. Nenhuma ficou em 7.0.x e nenhuma foi para a 8.x |
+| `git status --short` | só ` M pnpm-lock.yaml` |
+| `pnpm -C <repo> audit --audit-level high` | **passa, saída 0**: 15 vulnerabilidades, **todas moderadas**, nenhuma crítica e nenhuma alta. Antes eram 18: 1 crítica, 2 altas e 15 moderadas. As 15 moderadas já existiam e não travam o `--audit-level high` |
+| `pnpm lint` | ok, `eslint .` sem erro nem aviso |
+| `pnpm typecheck` | ok, `tsc --noEmit` sem erro |
+| `pnpm test --reporter=dot` | ok, saída 0: **410 de 410 arquivos e 9638 de 9638 testes**, em 313,79 s |
 
-### Os três alertas do `cross-spawn`
+O número de testes subiu de 9632, na volta do commit `b390e38`, para 9638. Os seis testes a mais vieram dos commits
+que o ramo recebeu depois (o último é `d1d2598`); nenhum vem desta volta, que só mexeu no lockfile.
 
-| Severidade | Alerta | Versões afetadas | Corrigido em |
+### Os três alertas que fecham
+
+| Severidade | Alerta | Versões afetadas | Situação com 7.1.2 |
 |---|---|---|---|
-| crítica | GHSA-ghv9-86vm-4v8m (injeção de comando no Windows com arquivo batch) | >=7.0.0 <7.1.0 | >=7.1.0 |
-| alta | GHSA-m6qr-m48x-3xhh (injeção de argumento no Windows com barra invertida antes de aspas) | >=7.0.4 <7.1.0 | >=7.1.0 |
-| alta | GHSA-w3gc-668g-rf8f (injeção de comando no Windows quando o comando não é só nome ou caminho de programa) | >=7.0.0 <7.1.1 | **>=7.1.1** |
-
-O terceiro alerta só some a partir da **7.1.1**: subir para a 7.1.0 ainda deixa o job vermelho. O alvo certo é a
-7.1.2 (última 7.x do registro), sem chegar à 8.x.
+| crítica | GHSA-ghv9-86vm-4v8m | >=7.0.0 <7.1.0 | fechado |
+| alta | GHSA-m6qr-m48x-3xhh | >=7.0.4 <7.1.0 | fechado |
+| alta | GHSA-w3gc-668g-rf8f | >=7.0.0 <7.1.1 | fechado |
 
 ### Linha do CHANGELOG 0.5.0 para a `documentacao-tecnica`
 
-Só vale depois que o `update` rodar e o audit passar. Proposta, na seção `## 0.5.0`, em segurança ou manutenção:
+Para a seção `## 0.5.0`, em segurança ou manutenção (eu não edito o CHANGELOG):
 
-> `cross-spawn` atualizado de 7.0.6 para 7.1.x no `pnpm-lock.yaml` (dependência de desenvolvimento, por `testcontainers`), o que resolve os alertas GHSA-ghv9-86vm-4v8m (crítico), GHSA-m6qr-m48x-3xhh e GHSA-w3gc-668g-rf8f (altos) do `pnpm audit`. Não muda o `package.json` nem a imagem de produção.
-
-Ao fechar a próxima volta, troco `7.1.x` pela versão que o lockfile ficar.
+> `cross-spawn` atualizado de 7.0.6 para 7.1.2 no `pnpm-lock.yaml`. É dependência de desenvolvimento, por `testcontainers` e `eslint`. A atualização resolve os alertas GHSA-ghv9-86vm-4v8m (crítico), GHSA-m6qr-m48x-3xhh e GHSA-w3gc-668g-rf8f (altos) do `pnpm audit`. Não muda o `package.json` nem a imagem de produção.
 
 ### Pipeline e homologação
 
 Esta volta não mexeu em `.github/`, `Dockerfile`, `.dockerignore`, `docker-compose.hml.yml`, `.env.example` nem
-`docs/operacao/`. O resultado de `docker build` (1,78 GB em disco e 443 MB de conteúdo), do `homologar` (e2e 326
-passed) e do `ensaiar-rollback` (`volta_sem_restaurar: true`, `alteram_dado: false`) é da volta anterior, sobre o
-commit `b390e38`. O `cross-spawn` só entra por dependência de desenvolvimento, e a imagem instala só as de produção.
-Se o lockfile mudar só nele, não preciso refazer homologação nem ensaio. Se mudar mais coisa, paro antes, como está
-pedido.
+`docs/operacao/`. O `cross-spawn` só entra por dependência de desenvolvimento (`eslint` e `foreground-child`), e a
+imagem instala só as de produção. Por isso não refiz `docker build`, `homologar` nem `ensaiar-rollback`. Os resultados
+são os da volta anterior, sobre o commit `b390e38`:
+
+- `docker build`: 1,78 GB em disco e 443 MB de conteúdo
+- `homologar`: e2e com 326 passed
+- `ensaiar-rollback`: `volta_sem_restaurar: true`, `alteram_dado: false`
 
 ## Decisões tomadas
 
-- **Não tentei outra forma do `update`** (`--depth` com número, sem `--depth` ou com `cross-spawn@7.1.2`): a liberação
-  de Fabiano foi para o comando exato, e qualquer variação fica fora da minha lista **Pode**.
-- **Rodei o audit mesmo sem o update:** é o segundo comando liberado. Serve de linha de base e mostrou que o terceiro
-  alerta pede 7.1.1, não 7.1.0.
-- **Não rodei test, lint e typecheck:** sem mudança no código nem no lockfile, rodar de novo não provaria nada.
+- **Não refiz build, homologação nem ensaio de rollback:** a única mudança é uma dependência de desenvolvimento no
+  lockfile, e ela não entra na imagem. O CI do PR roda de novo lint, typecheck, test e audit sobre este lockfile.
+- **Não segui com outro comando de pnpm:** o diff ficou exatamente como pedido (só o `cross-spawn`, na 7.1.2), então
+  não precisei de `install`, override nem edição à mão.
 
 ## Pendências
 
-- Bloqueado: o comando liberado `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas update cross-spawn --depth Infinity` foi recusado pelo pnpm desta máquina (saída 2, `invalid value 'Infinity' for '--depth <DEPTH>': invalid digit found in string`), então nada mudou. Fabiano precisa liberar uma destas formas: (a) `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas update cross-spawn --depth 9999` ou (b) `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas update cross-spawn`. Na documentação do pnpm, o `--depth` do `update` já é infinito por padrão; nesta versão, não conferi.
-- **Alvo mínimo é a 7.1.1, não a 7.1.0:** o GHSA-w3gc-668g-rf8f (alto) afeta `>=7.0.0 <7.1.1`. Se o update parar na
-  7.1.0, o job `pnpm audit --audit-level high` continua vermelho. O `update` sem versão deve ir para a 7.1.2, que
-  ainda cabe na faixa `^7` do `foreground-child`. Confiro isso no diff.
-- **Na próxima volta, com o comando liberado:** conferir com `git diff --stat` e `git diff -- package.json` que só o
-  `cross-spawn` mudou e que não foi para a 8.x, rodar `pnpm test`, `pnpm lint`, `pnpm typecheck` e o audit, e
-  registrar os números aqui. Se o update mudar mais alguma coisa, paro de novo sem consertar.
-- **CHANGELOG:** a linha proposta acima fica para a `documentacao-tecnica`, quando o update tiver rodado.
-- **Ferramenta:** o `--depth Infinity` aparece em prompts e roteiros do `/construir`. Vale trocar por número ou
-  tirar a opção, para a próxima liberação não cair no mesmo erro.
+- **Commit:** a mudança em `pnpm-lock.yaml` está no disco e não tem commit, como foi pedido. Ela precisa entrar no ramo
+  `construcao/DEC-DEM-20261214-0021-v1` para o CI do PR #22 rodar o audit de novo.
+- **CHANGELOG:** a linha acima fica para a `documentacao-tecnica`.
+- **Moderadas:** 15 vulnerabilidades moderadas seguem no audit. Não travam o portão `high` e ficam fora do escopo
+  desta volta.
+- **Ferramenta:** o `--depth Infinity` aparece em prompts e roteiros do `/construir`, e o pnpm 12 o recusa. Vale
+  trocar por `--depth 9999`.
 - O texto do `pedido.json` não foi lido nesta volta. Nenhum `.env` foi lido.
 
 ## Comandos executados
+
+Volta anterior desta etapa:
 
 - `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas status` — no ramo do pedido, só passagens.jsonl modificado
 - `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas grep -n -e "cross-spawn" -- pnpm-lock.yaml` — 7.0.6 nas linhas 2300, 5846, 6333 e 6444
@@ -80,15 +84,37 @@ pedido.
 - `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas status --short` — só passagens.jsonl; package.json e pnpm-lock.yaml sem mudança
 - `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas audit --audit-level high` — saída 1, 18 vulnerabilidades: 1 crítica, 2 altas, 15 moderadas; crítica e altas todas do cross-spawn
 
+Esta volta:
+
+- `cat /home/deploy/servidor/projetos/ws-orquestrador-demandas/docs/construcao/DEC-DEM-20261214-0021-v1/09-devops-sre.md` — leitura da entrega da volta anterior
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas status` — no ramo do pedido, árvore limpa, 1 commit à frente do origin
+- `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas update cross-spawn --depth 9999` — ok, saída 0, Packages +3 -1
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas diff --stat` — só pnpm-lock.yaml, 5 inserções e 5 remoções
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas diff -- package.json` — vazio
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas diff -- pnpm-lock.yaml` — só as 4 linhas do cross-spawn, de 7.0.6 para 7.1.2
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas grep -n -e "cross-spawn" -- pnpm-lock.yaml` — 7.1.2 nas linhas 2300, 5846, 6333 e 6444
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas status --short` — só pnpm-lock.yaml modificado
+- `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas audit --audit-level high` — saída 0, 15 vulnerabilidades, todas moderadas
+- `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas lint` — ok, sem erro
+- `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas typecheck` — ok, sem erro
+- `pnpm -C /home/deploy/servidor/projetos/ws-orquestrador-demandas test --reporter=dot` — passou para segundo plano após 180 s; saída 0, 410 arquivos e 9638 testes passaram
+- `tail -n 5 /tmp/claude-1000/-home-deploy-servidor-projetos-estruturaAutonoma/18c407a4-a128-4ad1-bd28-b954b109cd6c/tasks/bgec3g9tq.output` — teste ainda rodando
+- `grep -n -e "Test Files" -e "Tests " -e "Duration" /tmp/claude-1000/-home-deploy-servidor-projetos-estruturaAutonoma/18c407a4-a128-4ad1-bd28-b954b109cd6c/tasks/bgec3g9tq.output` — sem resultado, teste ainda rodando
+- `tail -n 8 /tmp/claude-1000/-home-deploy-servidor-projetos-estruturaAutonoma/18c407a4-a128-4ad1-bd28-b954b109cd6c/tasks/bgec3g9tq.output` — saída 0, duração 313,79 s
+- `grep -n -e "Test Files" -e "Tests  " /tmp/claude-1000/-home-deploy-servidor-projetos-estruturaAutonoma/18c407a4-a128-4ad1-bd28-b954b109cd6c/tasks/bgec3g9tq.output` — 410 de 410 arquivos e 9638 de 9638 testes
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas log --oneline -3` — último commit d1d2598
+- `git -C /home/deploy/servidor/projetos/estruturaAutonoma grep -n -e "proximo" -- docs/construcao/contrato-passagem.md` — regra do campo proximo
+- `git -C /home/deploy/servidor/projetos/ws-orquestrador-demandas show b390e38:docs/construcao/DEC-DEM-20261214-0021-v1/09-devops-sre.md --stat` — falhou, saída 128, arquivo não existe nesse commit
+
 ## Critério de pronto atendido
 
 - [x] o CI roda lint, typecheck, test e, se houver tela, e2e (sem mudança nesta volta)
-- [x] `docker build` local passa (comando e tamanho da imagem na entrega): volta anterior, `docker build -t ws-orquestrador-demandas:local /home/deploy/servidor/projetos/ws-orquestrador-demandas`, 1,78 GB em disco e 443 MB de conteúdo
-- [x] `.env.example` tem toda variável lida pelo código (conferido com `grep -rn "process.env" src` na volta anterior; nada mudou)
+- [x] `docker build` local passa (comando e tamanho da imagem na entrega): volta anterior, `docker build -t ws-orquestrador-demandas:local /home/deploy/servidor/projetos/ws-orquestrador-demandas`, 1,78 GB em disco e 443 MB de conteúdo; a imagem não inclui o cross-spawn
+- [x] `.env.example` tem toda variável lida pelo código (conferido com `grep -rn "process.env" src` na volta anterior; nesta volta o código não mudou)
 - [x] o rollback está descrito passo a passo
 - [x] nenhum arquivo tem segredo
 - [x] nenhuma imagem foi publicada e nenhum webhook foi chamado
 - [x] `deploy.yml` só dispara em `push` na `main`; nenhum workflow publica imagem nem chama webhook em outro ramo ou em `pull_request`
-- [x] (09) `docker-compose.hml.yml` existe e `construir.mjs homologar <DEC-id>` passa (volta anterior: ok, e2e 326 passed)
+- [x] (09) `docker-compose.hml.yml` existe e `construir.mjs homologar <DEC-id>` passa (volta anterior: ok, e2e com 326 passed)
 - [x] (09) `construir.mjs ensaiar-rollback <DEC-id>` passa (volta anterior: `volta_sem_restaurar: true`, `alteram_dado: false`)
-- [ ] correção desta volta: `cross-spawn` >=7.1.1 no lockfile e `pnpm audit --audit-level high` verde (bloqueado, ver Pendências)
+- [x] correção desta volta: `cross-spawn` em 7.1.2 em todas as entradas do lockfile, `package.json` sem mudança e `pnpm audit --audit-level high` passando (0 crítica, 0 alta)
