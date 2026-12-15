@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 0.4.2 |
+| Versão | 0.5.0 |
 | Imagem | `ghcr.io/wsssistemas2626-crypto/ws-orquestrador-demandas` (privada) |
 | Tags | `<sha do commit>`, `v<versão do package.json>` e `latest`; o GHCR guarda só as 2 versões mais recentes |
 | Workflows | `.github/workflows/ci.yml` (pull request e antes de publicar) e `.github/workflows/deploy.yml` (push na `main`) |
 | Quem executa | Tudo o que mexe em produção (serviço, variável, banco, migration, rollback) é de Fabiano, pelo Easypanel |
-| Atualizado em | 30/11/2026 (`devops-sre`, pedido 0020: versão 0.4.2; auditoria do CI sem `--prod`, nas seções 1 e 10; a 0.4.1 no ar desde 16/11 e o aviso do merge da 0.4.2 na seção 4; publicação 0.4.1 → 0.4.2, sem migration, com a consulta em produção antes, na seção 5; volta da 0.4.2 para a 0.4.1 trocando a imagem, na seção 6); 14/11/2026 (`documentacao-tecnica`, pedido 0018: versão 0.4.1); 14/11/2026 (`devops-sre`, pedido 0018: o serviço `migrar` do Easypanel na seção 2, item 11 do pedido; a variável do migrator no `migrar` na seção 3; a 0.4.0 no ar e o aviso do merge da 0.4.1 na seção 4; o merge da 0.4.1 não chama webhook, na seção 1; publicação 0.4.0 → 0.4.1, com backup antes e a migration `0010` pelo serviço `migrar`, na seção 5; volta da 0.4.1 para a 0.4.0, só com o backup restaurado e o `migrar` parado, na seção 6; tamanho da imagem na seção 10); 13/11/2026 (`documentacao-tecnica`, pedido 0017: versão 0.4.0; nas seções 8 e 9, a data da seção do detalhe com o rótulo da tela, "Última mudança informada pelo /construir em"); 13/11/2026 (`devops-sre`, pedido 0017: a 0.3.1 no ar e o aviso do merge da 0.4.0 na seção 4; o merge da 0.4.0 não chama webhook, e o merge seguinte sem migration chamaria, na seção 1; publicação 0.3.1 → 0.4.0, com backup antes, as migrations `0008` e `0009` num passo separado e o envio do andamento ligado só no fim, na seção 5; volta da 0.4.0 para a 0.3.1, só com o backup restaurado e o estado do envio zerado, na seção 6; conferência e sinais do andamento nas seções 8 e 9; tamanho da imagem na seção 10); 12/11/2026 (`documentacao-tecnica`, pedido 0019: versão 0.3.1); 12/11/2026 (`devops-sre`, pedido 0019: a 0.3.0 não se publica sozinha; publicação conjunta 0.2.0 → 0.3.1, com backup antes, a migration `0007` em passo separado e o Deploy do `worker` antes do `app`, na seção 5; o webhook que o merge da 0.3.1 chamaria sem a migration, nas seções 1 e 4; volta da 0.3.1 na seção 6, para a 0.3.0 só trocando a imagem e para a 0.2.0 só com o backup restaurado); 12/11/2026 (`documentacao-tecnica`, pedido 0016: versão 0.3.0 e, no passo 8 da publicação da 0.3.0, o link para `tokens-de-integracao.md`); 12/11/2026 (`devops-sre`, pedido 0016: publicação da 0.2.0 de 11/11 e aviso da origem GitHub na seção 4; publicação da 0.3.0, com a migration `0007` em passo separado, na seção 5; rollback da 0.3.0 na seção 6, para a 0.2.0, só com o backup restaurado; tamanho da imagem na seção 10); 11/11/2026 (`documentacao-tecnica`, pedido 0015: versão 0.2.0 e a situação da produção em 10/11 na seção 4); 11/11/2026 (`devops-sre`, pedido 0015: rollback da 0.2.0 na seção 6, para a `v0.1.13`, com o ensaio e a volta quando a origem do serviço for GitHub; merge da 0.2.0 sem migration na seção 4; tamanho da imagem e auditoria das `devDependencies` na seção 10); 10/11/2026 (`documentacao-tecnica`, pedido 0014: versão 0.1.13; `devops-sre`, pedido 0014: rollback da 0.1.13 na seção 6, para a `v0.1.12`, sha completo da `v0.1.11` no parágrafo da 0.1.12 e merges sem migration até a 0.1.13 na seção 4); 04/11/2026 (`documentacao-tecnica`, pedido 0013: versão 0.1.12; `devops-sre`, pedido 0013: rollback da 0.1.12 na seção 6, para a `v0.1.11`, e merges sem migration até a 0.1.12 na seção 4); 04/11/2026 (`documentacao-tecnica`, pedido 0012: versão 0.1.11; `devops-sre`, pedido 0012: rollback da 0.1.11 na seção 6, para a `v0.1.10`, risco residual do M-1 do 0009 reduzido de novo na seção 4 e erro que lança ao ser lido na seção 8); 04/11/2026 (`documentacao-tecnica`, pedido 0011: versão 0.1.10; `devops-sre`, pedido 0011: rollback da 0.1.10 na seção 6, para a `v0.1.9`, risco residual do M-1 do 0009 reduzido na seção 4 e reenvio ao Sentry do erro que falhou na redução na seção 8); 04/11/2026 (`documentacao-tecnica`, pedido 0010: versão 0.1.9; `devops-sre`, pedido 0010: rollback da 0.1.9 na seção 6, para a `v0.1.8`, e o que muda no log e no Sentry na seção 8); 03/11/2026 (`documentacao-tecnica`, pedido 0009: versão 0.1.8; `devops-sre`, pedido 0009: rollback da 0.1.8 na seção 6 e fim do bloqueio de dado pessoal da primeira publicação na seção 4, com o M-1 do 0009 como risco residual; antes, `devops-sre`: actions por SHA na seção 10, rollback da 0.1.6 e da 0.1.7 na seção 6, bloqueio da primeira publicação pelo M-a do 0008 na seção 4; `documentacao-tecnica`: versão 0.1.7; antes, na 0.1.6, primeira publicação bloqueada pelo M-1 na seção 4, guarda do seed na seção 7, `erro_requisicao` na seção 8 e 408 e 409 do aviso na seção 9) |
+| Atualizado em | 15/12/2026 (`devops-sre`, pedido 0021: versão 0.5.0; o merge da 0.5.0, sem migration, publica sozinho se os segredos de webhook existirem, na seção 1; a 0.4.2 na `main` desde 30/11 e o aviso do merge da 0.5.0 na seção 4; publicação 0.4.2 → 0.5.0, sem migration, na seção 5; volta da 0.5.0 para a 0.4.2 trocando a imagem, ensaiada na homologação, na seção 6; tamanho da imagem na seção 10); 30/11/2026 (`devops-sre`, pedido 0020: versão 0.4.2; auditoria do CI sem `--prod`, nas seções 1 e 10; a 0.4.1 no ar desde 16/11 e o aviso do merge da 0.4.2 na seção 4; publicação 0.4.1 → 0.4.2, sem migration, com a consulta em produção antes, na seção 5; volta da 0.4.2 para a 0.4.1 trocando a imagem, na seção 6); 14/11/2026 (`documentacao-tecnica`, pedido 0018: versão 0.4.1); 14/11/2026 (`devops-sre`, pedido 0018: o serviço `migrar` do Easypanel na seção 2, item 11 do pedido; a variável do migrator no `migrar` na seção 3; a 0.4.0 no ar e o aviso do merge da 0.4.1 na seção 4; o merge da 0.4.1 não chama webhook, na seção 1; publicação 0.4.0 → 0.4.1, com backup antes e a migration `0010` pelo serviço `migrar`, na seção 5; volta da 0.4.1 para a 0.4.0, só com o backup restaurado e o `migrar` parado, na seção 6; tamanho da imagem na seção 10); 13/11/2026 (`documentacao-tecnica`, pedido 0017: versão 0.4.0; nas seções 8 e 9, a data da seção do detalhe com o rótulo da tela, "Última mudança informada pelo /construir em"); 13/11/2026 (`devops-sre`, pedido 0017: a 0.3.1 no ar e o aviso do merge da 0.4.0 na seção 4; o merge da 0.4.0 não chama webhook, e o merge seguinte sem migration chamaria, na seção 1; publicação 0.3.1 → 0.4.0, com backup antes, as migrations `0008` e `0009` num passo separado e o envio do andamento ligado só no fim, na seção 5; volta da 0.4.0 para a 0.3.1, só com o backup restaurado e o estado do envio zerado, na seção 6; conferência e sinais do andamento nas seções 8 e 9; tamanho da imagem na seção 10); 12/11/2026 (`documentacao-tecnica`, pedido 0019: versão 0.3.1); 12/11/2026 (`devops-sre`, pedido 0019: a 0.3.0 não se publica sozinha; publicação conjunta 0.2.0 → 0.3.1, com backup antes, a migration `0007` em passo separado e o Deploy do `worker` antes do `app`, na seção 5; o webhook que o merge da 0.3.1 chamaria sem a migration, nas seções 1 e 4; volta da 0.3.1 na seção 6, para a 0.3.0 só trocando a imagem e para a 0.2.0 só com o backup restaurado); 12/11/2026 (`documentacao-tecnica`, pedido 0016: versão 0.3.0 e, no passo 8 da publicação da 0.3.0, o link para `tokens-de-integracao.md`); 12/11/2026 (`devops-sre`, pedido 0016: publicação da 0.2.0 de 11/11 e aviso da origem GitHub na seção 4; publicação da 0.3.0, com a migration `0007` em passo separado, na seção 5; rollback da 0.3.0 na seção 6, para a 0.2.0, só com o backup restaurado; tamanho da imagem na seção 10); 11/11/2026 (`documentacao-tecnica`, pedido 0015: versão 0.2.0 e a situação da produção em 10/11 na seção 4); 11/11/2026 (`devops-sre`, pedido 0015: rollback da 0.2.0 na seção 6, para a `v0.1.13`, com o ensaio e a volta quando a origem do serviço for GitHub; merge da 0.2.0 sem migration na seção 4; tamanho da imagem e auditoria das `devDependencies` na seção 10); 10/11/2026 (`documentacao-tecnica`, pedido 0014: versão 0.1.13; `devops-sre`, pedido 0014: rollback da 0.1.13 na seção 6, para a `v0.1.12`, sha completo da `v0.1.11` no parágrafo da 0.1.12 e merges sem migration até a 0.1.13 na seção 4); 04/11/2026 (`documentacao-tecnica`, pedido 0013: versão 0.1.12; `devops-sre`, pedido 0013: rollback da 0.1.12 na seção 6, para a `v0.1.11`, e merges sem migration até a 0.1.12 na seção 4); 04/11/2026 (`documentacao-tecnica`, pedido 0012: versão 0.1.11; `devops-sre`, pedido 0012: rollback da 0.1.11 na seção 6, para a `v0.1.10`, risco residual do M-1 do 0009 reduzido de novo na seção 4 e erro que lança ao ser lido na seção 8); 04/11/2026 (`documentacao-tecnica`, pedido 0011: versão 0.1.10; `devops-sre`, pedido 0011: rollback da 0.1.10 na seção 6, para a `v0.1.9`, risco residual do M-1 do 0009 reduzido na seção 4 e reenvio ao Sentry do erro que falhou na redução na seção 8); 04/11/2026 (`documentacao-tecnica`, pedido 0010: versão 0.1.9; `devops-sre`, pedido 0010: rollback da 0.1.9 na seção 6, para a `v0.1.8`, e o que muda no log e no Sentry na seção 8); 03/11/2026 (`documentacao-tecnica`, pedido 0009: versão 0.1.8; `devops-sre`, pedido 0009: rollback da 0.1.8 na seção 6 e fim do bloqueio de dado pessoal da primeira publicação na seção 4, com o M-1 do 0009 como risco residual; antes, `devops-sre`: actions por SHA na seção 10, rollback da 0.1.6 e da 0.1.7 na seção 6, bloqueio da primeira publicação pelo M-a do 0008 na seção 4; `documentacao-tecnica`: versão 0.1.7; antes, na 0.1.6, primeira publicação bloqueada pelo M-1 na seção 4, guarda do seed na seção 7, `erro_requisicao` na seção 8 e 408 e 409 do aviso na seção 9) |
 | Dono | `devops-sre` (sistema: Fabiano) |
 
 Antes de qualquer passo das seções 4, 5 e 6: **tirar snapshot da VPS no hPanel**.
@@ -39,6 +39,9 @@ Antes de qualquer passo das seções 4, 5 e 6: **tirar snapshot da VPS no hPanel
    - **Na 0.4.2:** o push do merge não muda `drizzle/`, então dá "sem migration nova". **Com os segredos de webhook no
      repositório, o próprio merge publica a 0.4.2 na produção.** O que precisa ser conferido antes da publicação tem de
      estar feito antes do merge (seção 5, "Publicação 0.4.1 → 0.4.2").
+   - **Na 0.5.0:** o push do merge também não muda `drizzle/` e dá "sem migration nova". **Com os segredos de webhook
+     no repositório, o próprio merge publica a 0.5.0 na produção.** O que precisa ser feito antes da publicação fica
+     antes do merge (seção 5, "Publicação 0.4.2 → 0.5.0").
 4. Por último, apaga do GHCR as versões além das 2 mais recentes. A anterior fica sempre disponível para o rollback.
 
 Nenhum workflow publica imagem ou chama webhook fora do push na `main`.
@@ -160,12 +163,23 @@ Requisitos de operação que o código supõe:
 
 ## 4. Primeira publicação
 
-**Situação em 30/11/2026: a 0.4.1 está em produção desde 16/11/2026.** É o merge do PR #20 na `main`, `a06e5be`
+**Situação em 15/12/2026: a `main` está na 0.4.2 desde 30/11/2026.** É o merge do PR #21, `7053565`
+(`70535653a0b00cbfbd2ccdf2af4fac9801500c13`), sem migration nova (as mesmas 11, `0000` a `0010`). Pelo registro da
+operação, a 0.4.2 foi publicada em 30/11/2026; o `devops-sre` não conferiu a produção. Antes da publicação da 0.5.0,
+confira no painel que o `app` e o `worker` rodam o commit `7053565` e siga o passo 1 da "Publicação 0.4.2 → 0.5.0"
+(seção 5).
+
+> **Aviso para a 0.5.0.** O `app` e o `worker` têm origem GitHub no ramo `main`. Depois do merge da 0.5.0, **qualquer
+> Deploy** de um dos dois leva a 0.5.0, até um Deploy feito só para trocar uma variável. Se os segredos de webhook
+> estiverem no GitHub, o merge dispara esse Deploy sozinho (seção 1, passo 3). Não há migration: a saúde não depende de
+> passo no banco.
+
+**Situação em 30/11/2026 (registro): a 0.4.1 estava em produção desde 16/11/2026.** É o merge do PR #20 na `main`, `a06e5be`
 (`a06e5be654590501c93463279b8f6692d80ee069`), com a migration `0010` aplicada (11 no banco). A informação é do maestro
 do pedido 0020; o `devops-sre` não conferiu a produção. Antes da publicação da 0.4.2, siga o passo 1 da "Publicação
 0.4.1 → 0.4.2" (seção 5).
 
-> **Aviso para a 0.4.2.** O `app` e o `worker` têm origem GitHub no ramo `main`. Depois do merge da 0.4.2, **qualquer
+> **Aviso para a 0.4.2 (registro).** O `app` e o `worker` têm origem GitHub no ramo `main`. Depois do merge da 0.4.2, **qualquer
 > Deploy** de um dos dois leva a 0.4.2, até um Deploy feito só para trocar uma variável. E, se os segredos de webhook
 > estiverem no GitHub, o merge dispara esse Deploy sozinho (seção 1, passo 3). Não há migration: a saúde não depende de
 > passo no banco.
@@ -314,6 +328,48 @@ Ordem fixa: **backup → migrate → deploy** (ADR-12, CA-P7-06). O app não rec
 5. Conferir a seção 8. Se a saúde não voltar a 200 em 5 minutos, ir para a seção 6.
 
 Sem migration nova, os passos 2 e 3 não existem: o `deploy.yml` já chama os webhooks sozinho.
+
+### Publicação 0.4.2 → 0.5.0 (sem migration, serviços com origem GitHub)
+
+A 0.5.0 (pedido 0021) mexe só na interface do painel. Para a operação, muda:
+
+- no celular, a gaveta do menu fecha com o voltar e o avançar do navegador (e com o voltar do aparelho), e o foco volta
+  ao botão "Menu";
+- o aviso de falha do Sair passa ao cabeçalho, com `role="status"`, e não some ao fechar a gaveta durante o "Saindo…";
+  o Sair no computador continua como na 0.4.2;
+- textos de telas e de mensagens foram revistos (literais só). As respostas 409 e 422 de decidir e de gerar mantêm o
+  status e o `erro`; só o texto de `mensagem` muda. O `/construir` decide pelo status e não lê `mensagem`.
+
+Não há migration (`drizzle/` não muda), rota, variável, dependência, serviço, job nem processo novo. Do pipeline, só
+o `package.json` muda (versão 0.5.0): o `Dockerfile`, o `.dockerignore`, os workflows, o `docker-compose.hml.yml` e o
+`.env.example` são os da 0.4.2. O `migrar` não é usado e fica parado. Tudo aqui é de Fabiano, depois do PR da 0.5.0
+aprovado. Nada disto roda no /construir.
+
+1. **Antes do merge** (o merge pode publicar sozinho):
+   - conferir no Easypanel que o "Auto Deploy" está desligado no `app` e no `worker`, e que o `migrar`, se existir,
+     está parado;
+   - conferir que o `app` e o `worker` rodam o commit `7053565` (a 0.4.2);
+   - rotular as imagens em uso (a 0.4.2) para a volta: `easypanel/orquestrador/app:v0.4.2` e
+     `easypanel/orquestrador/worker:v0.4.2`. Conferir com `docker image ls easypanel/orquestrador/app` e
+     `docker image ls easypanel/orquestrador/worker`. Uma limpeza de imagens no host apaga esses rótulos: rotule no
+     dia da publicação;
+   - ver no GitHub se os segredos `EASYPANEL_WEBHOOK_APP` e `EASYPANEL_WEBHOOK_WORKER` existem, e decidir: com eles, o
+     merge publica sozinho; para publicar pelo botão, apague-os antes do merge.
+2. **Backup** do banco pelo passo 2 acima: recomendado, mas a volta desta versão não o usa. O snapshot no hPanel segue
+   o aviso em vigor: desde 06/11/2026, até a Hostinger resolver, ele congela o servidor e exige reboot manual. Com a
+   produção no ar, decida antes se tira o snapshot.
+3. **Merge do PR da 0.5.0** (Fabiano). O `deploy.yml` roda o CI, publica no GHCR as tags `<sha do merge>`, `v0.5.0` e
+   `latest`, e o passo "Migration nova neste push?" dá `nao`:
+   - com os segredos de webhook: os webhooks do `worker` e do `app` são chamados. Seguir para o passo 5;
+   - sem os segredos: o passo "Disparar o Easypanel" falha com "Faltam os segredos…", a execução fica vermelha e a
+     limpeza do GHCR não roda. A imagem já está publicada. Seguir para o passo 4.
+4. **Deploy** do `worker` e depois do `app` no Easypanel. Antes de cada um, conferir que o commit que o Easypanel vai
+   montar é o do merge da 0.5.0. O `worker` não muda de comportamento na 0.5.0; o Deploy dele mantém os dois serviços
+   no mesmo commit.
+5. **Conferência** pela seção 8, itens 1 a 5. As primeiras chamadas à saúde podem dar 503 com o pool frio. Se a saúde
+   não voltar a 200 em 5 minutos, seção 6. Além disso, no celular: abrir a gaveta e usar o voltar (ela fecha e a página
+   rola); no computador: entrar e sair do painel uma vez.
+6. Se os segredos de webhook foram apagados no passo 1, cadastrá-los de novo (seção 2), só depois da conferência.
 
 ### Publicação 0.4.1 → 0.4.2 (sem migration, serviços com origem GitHub)
 
@@ -677,6 +733,40 @@ na homologação por `construir.mjs ensaiar-rollback <DEC-id>` antes de cada PR 
 anterior: o ensaio registrou `primeira_publicacao: true`, sem `volta_sem_restaurar`, e as 7 migrations novas não alteram
 dado existente (`alteram_dado: false`). A partir da 0.1.1, toda versão que trouxer migration nova cai no caminho B: a
 volta dela **exige restaurar o backup tirado antes da publicação**.
+
+### Volta da 0.5.0 (publicação 0.4.2 → 0.5.0)
+
+A volta é para indisponibilidade ou erro do sistema causado pela própria 0.5.0 (por exemplo, o painel sem conseguir
+sair ou a gaveta presa no celular). Texto de tela que não agradou não é motivo de volta: vira correção.
+
+**Destino: a 0.4.2, pelo caminho A, só trocando a imagem, sem restaurar o banco.** A 0.5.0 não traz migration, e o
+journal é o mesmo. Nada gravado se perde.
+
+1. No `worker` e depois no `app`: trocar a origem de GitHub para "Docker image" com
+   `easypanel/orquestrador/worker:v0.4.2` e `easypanel/orquestrador/app:v0.4.2` (rotuladas no passo 1 da publicação),
+   e fazer o Deploy.
+   - Se as imagens locais não existirem, usar a do GHCR
+     `ghcr.io/wsssistemas2626-crypto/ws-orquestrador-demandas:70535653a0b00cbfbd2ccdf2af4fac9801500c13` (a `v0.4.2`,
+     merge do PR #21), com a credencial de leitura do GHCR da seção 2. Confirme a tag em Packages antes: o GHCR guarda
+     só as 2 versões mais recentes, e depois do merge da 0.5.0 elas são a `v0.5.0` e a `v0.4.2`.
+   - **Não** volte só fazendo Deploy com a origem GitHub: a `main` tem a 0.5.0, e o Deploy montaria a 0.5.0 de novo.
+2. Não fazer Deploy do `migrar`.
+3. Conferir a seção 8, itens 1 a 5.
+4. Para publicar a correção, voltar a origem do `worker` e do `app` para GitHub. Enquanto estiverem em "Docker image",
+   o webhook não leva a versão nova.
+
+Na 0.4.2 de volta, voltam os dois defeitos que a 0.5.0 corrige (no Safari do iPhone, a gaveta não fecha com o gesto
+de voltar; fechar a gaveta no "Saindo…" descarta o aviso de falha) e os textos anteriores. Nenhuma regra muda entre as
+duas versões.
+
+**Ensaio na homologação (15/12/2026, commit `b390e38` do ramo):** `construir.mjs ensaiar-rollback
+DEC-DEM-20261214-0021-v1` passou, com `volta_sem_restaurar: true` e `alteram_dado: false`. Nenhuma migration da `main`
+alterada e nenhuma nova; a 0.4.2 subiu (saúde 200), o backup foi tirado (184 KB), a 0.5.0 subiu por cima, a 0.4.2
+voltou sobre o mesmo banco e de novo sobre o backup restaurado (banco igual ao backup), e a 0.5.0 subiu outra vez,
+sempre com a saúde em 200. Isso confirma o caminho A: a volta para a 0.4.2 **não exige** restaurar o backup.
+
+Depois da publicação da 0.5.0, a "Volta da 0.4.2", abaixo, continua sendo o caminho para ir até a 0.4.1, e a "Volta da
+0.4.1" para ir até a 0.4.0, com o backup tirado antes da publicação da 0.4.1.
 
 ### Volta da 0.4.2 (publicação 0.4.1 → 0.4.2)
 
@@ -1191,7 +1281,9 @@ O monitor externo da saúde ainda não existe: até lá, a conferência é a da 
   que o próprio CI baixou para a tag.
 - **Primeira execução do gitleaks:** o repositório tem senhas fictícias de propósito (homologação, seed, e2e). Se o
   gitleaks acusar alguma, a triagem é do `seguranca-aplicacao`; nada entra em lista de exceção sem essa revisão.
-- **Tamanho da imagem:** 1,78 GB na 0.4.2, no `docker build` local rodado por Fabiano em 30/11/2026 às 13h04 UTC
+- **Tamanho da imagem:** 1,78 GB em disco e 443 MB de conteúdo na 0.5.0, medido por
+  `docker build -t ws-orquestrador-demandas:local` e `docker image ls ws-orquestrador-demandas` em 15/12/2026 (pedido
+  0021). Era 1,78 GB na 0.4.2, no `docker build` local rodado por Fabiano em 30/11/2026 às 13h04 UTC
   (imagem `ws-orquestrador-demandas:local`, `sha256:bbe8ea1f840f`); o tamanho do conteúdo não foi informado nessa
   medida. Na 0.4.1 era cerca de 1,78 GB em disco (442 MB de conteúdo), medido por
   `docker build -t ws-orquestrador-demandas:local` e `docker image ls` em 14/11/2026. Era 1,77 GB e 441 MB na 0.4.0

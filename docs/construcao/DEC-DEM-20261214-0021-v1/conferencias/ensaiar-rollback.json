@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "alteram_dado": false,
+  "url": "http://127.0.0.1:3200",
+  "volta_sem_restaurar": true,
+  "verificacoes": [
+    {
+      "nome": "migracoes_da_main",
+      "ok": true,
+      "detalhe": "nenhuma alterada"
+    },
+    {
+      "nome": "migracoes_novas",
+      "ok": true,
+      "detalhe": "nenhuma"
+    },
+    {
+      "nome": "anterior",
+      "ok": true,
+      "detalhe": "versão da main: http://127.0.0.1:3200/api/saude respondeu 200 em 153 s"
+    },
+    {
+      "nome": "backup",
+      "ok": true,
+      "detalhe": "184 KB, impressão fbcf210c21cca88a"
+    },
+    {
+      "nome": "nova",
+      "ok": true,
+      "detalhe": "versão do ramo sobre o banco da main: http://127.0.0.1:3200/api/saude respondeu 200 em 44 s"
+    },
+    {
+      "nome": "restauracao",
+      "ok": true,
+      "detalhe": "banco igual ao backup (impressão fbcf210c21cca88a)"
+    },
+    {
+      "nome": "volta",
+      "ok": true,
+      "detalhe": "a versão da main voltou sobre o banco migrado e de novo sobre o backup: http://127.0.0.1:3200/api/saude respondeu 200 em 11 s"
+    },
+    {
+      "nome": "ida_de_novo",
+      "ok": true,
+      "detalhe": "versão do ramo depois da volta: http://127.0.0.1:3200/api/saude respondeu 200 em 41 s"
+    },
+    {
+      "nome": "derrubar",
+      "ok": true,
+      "detalhe": "projeto e volumes removidos"
+    },
+    {
+      "nome": "mesmo_codigo",
+      "ok": true,
+      "detalhe": "b390e38 do início ao fim"
+    }
+  ],
+  "pedido": "DEC-DEM-20261214-0021-v1",
+  "nome": "ensaiar-rollback",
+  "sha": "b390e389c2a14f218df0c1763d143745858c6593",
+  "ambiente": "",
+  "em": "2026-12-15T01:02:22.909Z"
+}
