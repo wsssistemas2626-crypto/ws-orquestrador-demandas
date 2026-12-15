@@ -37,16 +37,19 @@ import { serializarPedido } from './serializar';
 // `erros`, que a tela mostra depois de "Erros:". gerar.ts reexporta.
 export const MENSAGENS_PEDIDO = {
   naoAprovado: MENSAGEM_PEDIDO_SEM_APROVACAO,
-  desatualizado: 'o pacote está desatualizado: a demanda tem ESP ou RSK mais nova que a citada.',
-  // M-08: texto decidido na 02-triagem do DEC-DEM-20261103-0007-v1, para revisão da ux-ui-design.
-  demandaFinal: 'a demanda está em status final; o pacote não gera mais Pedido de Construção.',
-  // 0.4.2 (ORQ-05): texto fixo da 02-triagem do DEC-DEM-20261130-0020-v1, sem id nem nome, para revisão da ux-ui-design.
+  // Revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, seção 8.1, T-06).
+  desatualizado:
+    'o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para gerar o pedido, crie e aprove um pacote novo.',
+  // M-08 (DEC-DEM-20261103-0007-v1); revisto na 0.5.0 (idem, T-05).
+  demandaFinal: 'a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não gera mais o Pedido de Construção.',
+  // 0.4.2 (ORQ-05), sem id nem nome; revisto na 0.5.0 (idem, T-02).
   aguardaConfirmacao:
-    'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda antes de gerar o Pedido de Construção.',
+    'a demanda veio de uma integração e ainda não foi confirmada por uma pessoa. Confirme a demanda no detalhe dela e depois gere o Pedido de Construção.',
   estudo: 'demanda do tipo estudo não gera Pedido de Construção',
   naoPassou: 'O pedido não passou na validação do /construir. Nada foi entregue.',
-  // D3 do 0013: texto da 02-triagem, para revisão da ux-ui-design. Sem lista: não diz nada do DEC.
-  semConfirmacao: 'Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue.',
+  // D3 do 0013, sem lista; revisto na 0.5.0 (idem, 8.2, T-07). Cópia em MENSAGENS_PEDIDO_DO_SERVIDOR (RN-08).
+  semConfirmacao:
+    'Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado.',
   // 0.1.13; texto revisto na 0.4.1 (03-ux-ui-design do DEC-DEM-20261111-0018-v1, seção 5). Só o id do DEC que gera.
   substituido: (id: string) => `o pacote foi substituído por ${id}, aprovado depois dele. Só o pacote aprovado mais novo gera o Pedido de Construção.`,
 } as const;

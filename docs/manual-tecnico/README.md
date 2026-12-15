@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versão do sistema | 0.4.2 (lote de débito técnico: aprovação e geração recusadas em demanda de integração não confirmada, no [cap. 04](04-versoes-e-decisao.md#rf-13-decisão) e no [cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido); limite próprio e aviso de falha no "Sair" e prazo da transação, no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa); etapas "indisponível" no detalhe, no [cap. 08](08-painel.md#demanda-t05-rf-08-a-rf-10); auditoria do CI sem `--prod`, no [cap. 01](01-arquitetura.md); ver o [CHANGELOG](../../CHANGELOG.md)). Na 0.4.1 (sobras da 0.1.13 e da revisão da 0.4.0: situação do pedido para o `/construir`, D1 também com o nome em vigor na criação do DEC, arquivar o DEC mais novo sem encerrar a demanda que tem um aprovado em vigor, três avisos da vigência na T11, textos revistos pela `ux-ui-design` e o teste C-27 estável; ver o [cap. 04](04-versoes-e-decisao.md#arquivar-o-dec-mais-novo-041), o [cap. 05](05-pedido-de-construcao.md#situação-do-pedido-041), o [cap. 08](08-painel.md#avisos-da-vigência-e-arquivar-041) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.4.0, andamento do Pedido de Construção informado pelo `/construir`: fase e tarefas prontas, duas mudanças de status automáticas, selo de fase na fila, seção no detalhe e leitura reduzida pelo Awave; ver o [cap. 05](05-pedido-de-construcao.md#andamento-da-construção-040), o [cap. 08](08-painel.md#fila-t03-rf-05-a-rf-07) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.3.1, correções da revisão da 0.3.0: o agente não lê nem grava na demanda do Awave antes da confirmação por pessoa, e recebe o 404 da inexistente; o insumo que chegou cedo roda depois da confirmação; o recebimento do `/construir` só aceita o hash da última entrega; prazo total nas transações das integrações; ver o [cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030), o [cap. 05](05-pedido-de-construcao.md#recebimento-confirmar_recebimento_pedido), o [cap. 06](06-agentes-de-ia.md#rf-16-execução-dos-agentes) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.3.0, entraram os atores de integração: o Awave cria demanda e lê as que criou, e o `/construir` busca o Pedido de Construção que uma pessoa gerou e confirma o recebimento; a demanda do Awave só vai a um agente de IA depois da confirmação por pessoa; origem da demanda na fila; ver o [cap. 02](02-acesso-e-seguranca.md#atores-de-integração-030), o [cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030), o [cap. 05](05-pedido-de-construcao.md#entrega-ao-construir-030) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.2.0, o painel ganhou o novo visual ([cap. 08](08-painel.md)) |
-| Atualizado em | 30/11/2026 |
+| Versão do sistema | 0.5.0 (gaveta que fecha com o voltar e o avançar do histórico, estado do Sair na casca com o aviso no cabeçalho em `role="status"` e passada de textos T-01 a T-13 da `ux-ui-design`, no [cap. 08](08-painel.md#casca-e-gaveta-rf-03-rf-04) e em [Textos revistos](08-painel.md#textos-revistos-050); o 429 da T01 e da T02, no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa); ADR-41 a ADR-46, no [cap. 01](01-arquitetura.md#adrs); ver o [CHANGELOG](../../CHANGELOG.md)). Na 0.4.2 (lote de débito técnico: aprovação e geração recusadas em demanda de integração não confirmada, no [cap. 04](04-versoes-e-decisao.md#rf-13-decisão) e no [cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido); limite próprio e aviso de falha no "Sair" e prazo da transação, no [cap. 02](02-acesso-e-seguranca.md#rf-01-login-com-2fa); etapas "indisponível" no detalhe, no [cap. 08](08-painel.md#demanda-t05-rf-08-a-rf-10); auditoria do CI sem `--prod`, no [cap. 01](01-arquitetura.md); ver o [CHANGELOG](../../CHANGELOG.md)). Na 0.4.1 (sobras da 0.1.13 e da revisão da 0.4.0: situação do pedido para o `/construir`, D1 também com o nome em vigor na criação do DEC, arquivar o DEC mais novo sem encerrar a demanda que tem um aprovado em vigor, três avisos da vigência na T11, textos revistos pela `ux-ui-design` e o teste C-27 estável; ver o [cap. 04](04-versoes-e-decisao.md#arquivar-o-dec-mais-novo-041), o [cap. 05](05-pedido-de-construcao.md#situação-do-pedido-041), o [cap. 08](08-painel.md#avisos-da-vigência-e-arquivar-041) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.4.0, andamento do Pedido de Construção informado pelo `/construir`: fase e tarefas prontas, duas mudanças de status automáticas, selo de fase na fila, seção no detalhe e leitura reduzida pelo Awave; ver o [cap. 05](05-pedido-de-construcao.md#andamento-da-construção-040), o [cap. 08](08-painel.md#fila-t03-rf-05-a-rf-07) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.3.1, correções da revisão da 0.3.0: o agente não lê nem grava na demanda do Awave antes da confirmação por pessoa, e recebe o 404 da inexistente; o insumo que chegou cedo roda depois da confirmação; o recebimento do `/construir` só aceita o hash da última entrega; prazo total nas transações das integrações; ver o [cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030), o [cap. 05](05-pedido-de-construcao.md#recebimento-confirmar_recebimento_pedido), o [cap. 06](06-agentes-de-ia.md#rf-16-execução-dos-agentes) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.3.0, entraram os atores de integração: o Awave cria demanda e lê as que criou, e o `/construir` busca o Pedido de Construção que uma pessoa gerou e confirma o recebimento; a demanda do Awave só vai a um agente de IA depois da confirmação por pessoa; origem da demanda na fila; ver o [cap. 02](02-acesso-e-seguranca.md#atores-de-integração-030), o [cap. 03](03-demandas.md#demanda-aberta-pelo-awave-030), o [cap. 05](05-pedido-de-construcao.md#entrega-ao-construir-030) e o [CHANGELOG](../../CHANGELOG.md)). Na 0.2.0, o painel ganhou o novo visual ([cap. 08](08-painel.md)) |
+| Atualizado em | 15/12/2026 |
 | Dono do sistema | Fabiano (CTO) |
 | Dono deste manual | `documentacao-tecnica` |
 | Fonte de verdade | o código do ramo (padrão técnico, seção 11). Onde a spec ou o plano dizem outra coisa, vale o código, e a diferença está apontada no capítulo |
@@ -50,14 +50,14 @@ integrações (fica com o maestro); vale o [cap. 05](05-pedido-de-construcao.md#
 
 | Cap. | Assunto | Requisitos |
 |---|---|---|
-| [01](01-arquitetura.md) | Arquitetura, processos, módulos, banco, versões da stack e fontes | RNF-01, RNF-02, RNF-05, ADR-01 a ADR-40 |
+| [01](01-arquitetura.md) | Arquitetura, processos, módulos, banco, versões da stack e fontes | RNF-01, RNF-02, RNF-05, ADR-01 a ADR-46 |
 | [02](02-acesso-e-seguranca.md) | Login com 2FA, tokens de agente e de integração, atores de integração, matriz de acesso, CSRF, log | RF-01, RF-02, RNF-10, RNF-12, RNF-13 |
 | [03](03-demandas.md) | Demanda, entrada colando o texto, id, consulta, origem, demanda aberta pelo Awave e confirmação, status (com as transições do `/construir`), dúvida em aberto, histórico | RF-03 a RF-07, RF-15, RF-21 |
 | [04](04-versoes-e-decisao.md) | ESP, RSK e DEC em versões, desatualizado, decisão, substituição do DEC aprovado, arquivamento do DEC mais novo e dupla aprovação | RF-08 a RF-14 |
 | [05](05-pedido-de-construcao.md) | Pedido de Construção (com o nome da criação no D1), entrega ao `/construir`, andamento da construção, situação do pedido e filtro de pacotes por decisão | RF-22, RF-23 |
 | [06](06-agentes-de-ia.md) | Os quatro agentes, uso, teto, interruptor, minimização e as pré-condições para ligar | RF-16 a RF-20 |
 | [07](07-worker-avisos-retencao.md) | Worker, aviso por e-mail e expurgo do texto bruto | RF-24, RF-25 |
-| [08](08-painel.md) | Telas do painel, identidade visual, casca, fila, demanda, decisão, acessibilidade e capturas | RF-26, RNF-11, RNF-16; RF-01 a RF-17 do pedido 0015 |
+| [08](08-painel.md) | Telas do painel, identidade visual, casca (com o voltar e o aviso do Sair), fila, demanda, decisão, textos revistos, acessibilidade e capturas | RF-26, RNF-11, RNF-16; RF-01 a RF-17 do pedido 0015; RF-01 a RF-09 do pedido 0021 |
 | [09](09-referencia-api.md) | Referência da API: rotas, quem pode, corpo e erros | RF-03, RF-06, RF-13, RF-22, RF-23 |
 | [10](10-configuracao-e-scripts.md) | Variáveis de ambiente e scripts de operação | RNF-13, RNF-14 |
 
@@ -184,6 +184,24 @@ Dado/Quando/Então estão em `docs/construcao/DEC-DEM-20261111-0018-v1/01-analis
 | RF-09 | Spec do sistema e das integrações atualizadas | fica com o maestro (ver acima); vale o código, nos caps. 03, 04 e 05 |
 | RF-10 | Versão 0.4.1, CHANGELOG, manual e `docs/operacao` | [CHANGELOG](../../CHANGELOG.md), [tokens-de-integracao.md](../operacao/tokens-de-integracao.md) e [deploy.md](../operacao/deploy.md) |
 
+## Requisitos da gaveta, do Sair e dos textos (0.5.0)
+
+Os RF abaixo são do pedido `DEC-DEM-20261214-0021-v1` (spec de 14/12/2026,
+`docs/superpowers/specs/2026-12-14-ws-orquestrador-demandas-gaveta-sair-textos-design.md`), e não os do sistema. Os
+critérios Dado/Quando/Então estão em `docs/construcao/DEC-DEM-20261214-0021-v1/01-analista-requisitos.md`.
+
+| RF do pedido | Resumo | Capítulo |
+|---|---|---|
+| RF-01 | A gaveta fecha em toda mudança de endereço que não veio dela (voltar, avançar, gesto ou botão do aparelho), com o foco em "Menu" e sem entrada órfã no histórico (R-03) | [08](08-painel.md#casca-e-gaveta-rf-03-rf-04) |
+| RF-02 | O que a gaveta já fazia continua igual | [08](08-painel.md#casca-e-gaveta-rf-03-rf-04) |
+| RF-03 | O estado do Sair passa à casca e sobrevive ao fechamento da gaveta (B-4) | [08](08-painel.md#sair-e-o-aviso-de-falha-050) e [02](02-acesso-e-seguranca.md#rf-01-login-com-2fa) |
+| RF-04 | O aviso só some por "Fechar aviso" ou por nova tentativa; a segunda falha é anunciada | [08](08-painel.md#sair-e-o-aviso-de-falha-050) |
+| RF-05 | Falha com a gaveta aberta: o aviso na gaveta, com o foco em "Tentar sair de novo" | [08](08-painel.md#sair-e-o-aviso-de-falha-050) |
+| RF-06 | No computador, o Sair como na 0.4.2, com `status` em vez de `alert` e "Fechar aviso" | [08](08-painel.md#sair-e-o-aviso-de-falha-050) |
+| RF-07 | Inventário fechado dos textos pendentes, T-01 a T-13 | [08](08-painel.md#textos-revistos-050) |
+| RF-08 | Textos aprovados no código só por literal, sem mudar regra (ORQ-25) | [08](08-painel.md#textos-revistos-050), [02](02-acesso-e-seguranca.md#rf-01-login-com-2fa), [04](04-versoes-e-decisao.md#rf-13-decisão), [05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido), [06](06-agentes-de-ia.md#rf-20-minimização) e [09](09-referencia-api.md) |
+| RF-09 | Manual técnico com o comportamento novo e os textos novos | este manual e [CHANGELOG](../../CHANGELOG.md) |
+
 ## Glossário
 
 Cada termo significa a mesma coisa em todos os capítulos.
@@ -205,7 +223,7 @@ Cada termo significa a mesma coisa em todos os capítulos.
 | Decisão | `aprovada` (opção A ou B), `devolvida` ou `arquivada`, registrada uma vez por DEC; sem decisão, o DEC está `pendente` |
 | Aprovação | Registro de uma pessoa (papel `cto` ou `administradora`) aprovando uma opção do DEC |
 | Pedido de Construção | JSON gerado do DEC aprovado vigente (desde a 0.1.13; o substituído recebe 409), no formato que o `validarPedido` do `/construir` aceita. Desde a 0.1.12, sai só com a confirmação sem dado pessoal, sem o nome do solicitante no texto e com o papel, e não o nome, em `aprovadoPor` ([cap. 05](05-pedido-de-construcao.md#rf-22-gerar-o-pedido)) |
-| Confirmação sem dado pessoal | O campo `confirmaSemDadoPessoal: true` do `POST .../pedido-construcao`, marcado na caixa da T11: quem gera declara que título, descrição, ESP e parecer de risco não têm dado pessoal de ninguém. Fica gravado no evento `pedido_gerado` (desde a 0.1.12) |
+| Confirmação sem dado pessoal | O campo `confirmaSemDadoPessoal: true` do `POST .../pedido-construcao`, marcado na caixa da T11: quem gera declara que título, descrição, ESP e parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. Fica gravado no evento `pedido_gerado` (desde a 0.1.12) |
 | Ator | Quem faz a ação: `pessoa` (sessão com 2FA), `agente` (token de serviço ou job do worker), `sistema` (mudança automática) ou, desde a 0.3.0, `integracao` (token de integração) |
 | Integração | Sistema interno da empresa que chama a API com token próprio, fora dos agentes de IA: `awave` ou `construir`. Lista fechada no código; integração nova pede pedido e migration (desde a 0.3.0, [cap. 02](02-acesso-e-seguranca.md#atores-de-integração-030)) |
 | Prefixo do token de serviço | Os 8 caracteres depois de `wsod_` num token de agente ou de integração (não confundir com o token de CSS, abaixo). Identificam o token no histórico e na revogação sem revelá-lo |
@@ -230,7 +248,9 @@ Cada termo significa a mesma coisa em todos os capítulos.
 | Papel da aplicação | `orquestrador_app`: o papel do app e do worker, sem DDL (`DATABASE_URL`) |
 | Worker | Segundo processo da mesma imagem (`pnpm worker`), que roda os jobs do pg-boss |
 | Casca | A moldura das telas do painel depois do login: menu lateral a partir de 768 px, barra com "Menu" e gaveta abaixo disso (desde a 0.2.0, [cap. 08](08-painel.md#casca-e-gaveta-rf-03-rf-04)) |
-| Gaveta | O menu do painel no celular: um `<dialog>` modal aberto pelo botão "Menu", abaixo de 768 px (desde a 0.2.0) |
+| Gaveta | O menu do painel no celular: um `<dialog>` modal aberto pelo botão "Menu", abaixo de 768 px (desde a 0.2.0). Desde a 0.5.0, fecha também na volta e no avanço do histórico |
+| Aviso do Sair | A frase "Não foi possível sair. Sua sessão pode continuar aberta. Tente de novo pelo menu.", numa região `role="status"` da casca, depois de uma falha ao sair. Fica até a pessoa fechá-lo ("Fechar aviso") ou tentar de novo, também com a gaveta fechada e na troca de tela; some ao recarregar (desde a 0.5.0, [cap. 08](08-painel.md#sair-e-o-aviso-de-falha-050)) |
+| Reserva de foco | O caminho que a gaveta guarda quando fecha pela volta do histórico, para o foco ficar em "Menu" e não ir ao `h1` da tela nova; vale para uma troca de tela só (`reservaDeFoco`, desde a 0.5.0) |
 | Moldura pública | A moldura das telas sem casca (Entrar, 2FA, Sem permissão, erro e 404 da raiz): só a marca acima de um cartão (desde a 0.2.0) |
 | Token | Variável CSS do `@theme` de `src/app/globals.css` com uma cor, família, raio ou altura do painel. É o único lugar onde se escreve hexadecimal, salvo o QR da T02 (desde a 0.2.0) |
 | Contador de status | Botão da fila com um status e o total de demandas nele, que filtra a fila por esse status (desde a 0.2.0) |

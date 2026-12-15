@@ -39,13 +39,14 @@ type Historico = { itens: { acao: string; entidadeId: string; antes: unknown; de
 // e gerar.ts), escritos aqui por inteiro para o teste quebrar se mudarem.
 const CONFIRMADO = { confirmaSemDadoPessoal: true } as const;
 const ROTULO_DA_CAIXA =
-  'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm dado pessoal de ninguém: nome, e-mail, telefone ou CPF.';
+  'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm nome, e-mail, telefone nem CPF de ninguém.';
 const ERRO_DA_CAIXA = 'Marque a confirmação para gerar o pedido.';
-const SEM_CONFIRMACAO = 'Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue.';
+const SEM_CONFIRMACAO =
+  'Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado.';
 const NAO_PASSOU = 'O pedido não passou na validação do /construir. Nada foi entregue.';
 const ORIENTACAO = {
-  nome: 'O nome do solicitante, inteiro ou em parte com inicial maiúscula, está nos campos da lista. Tire o nome e gere de novo.',
-  demanda: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados".',
+  nome: 'O nome do solicitante, inteiro ou só uma parte com inicial maiúscula, aparece nos campos da lista. Tire o nome desses campos e gere de novo.',
+  demanda: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados". Este pacote guarda a cópia antiga e não muda.',
   esp: 'ESP, critérios de aceite, definição de pronto, sistema e repositório: corrija numa versão nova da ESP.',
   // 0.1.13: a linha 6 diz que o pacote novo, aprovado, substitui este (antes, que outro pacote não se aprovava).
   // 0.4.1: texto da 03 do DEC-DEM-20261111-0018-v1, nível cto (o de todos os DEC desta spec).
@@ -147,7 +148,7 @@ test('CA-26.3: só depois de aprovado; gerar por ação; baixar devolve <DEC-id>
   // D3 do 0013: o aviso novo e, antes do botão, a caixa desmarcada, obrigatória e com rótulo associado; o botão segue
   // habilitado (validação no envio).
   await expect(secao(page)).toContainText(
-    'O pedido vai para o repositório git da estruturaAutonoma. Não deixe nome, e-mail, telefone ou CPF de qualquer pessoa ou do cliente no título, na descrição, na ESP nem no parecer de risco.',
+    'O pedido vai para o repositório git da estruturaAutonoma. Antes de gerar, tire do título, da descrição, da ESP e do parecer de risco todo nome, e-mail, telefone ou CPF, de qualquer pessoa ou do cliente.',
   );
   await expect(caixa(page)).toHaveCount(1);
   await expect(caixa(page)).not.toBeChecked();

@@ -13,7 +13,8 @@ import { errosDoResultado } from './formulario';
 export const MENSAGENS_PEDIDO_DO_SERVIDOR = {
   estudo: 'demanda do tipo estudo não gera Pedido de Construção',
   naoPassou: 'O pedido não passou na validação do /construir. Nada foi entregue.',
-  semConfirmacao: 'Confirme que o título, a descrição, a ESP e o parecer de risco não têm dado pessoal de ninguém. Nada foi entregue.',
+  semConfirmacao:
+    'Confirme que o título, a descrição, a ESP e o parecer de risco não têm nome, e-mail, telefone nem CPF de ninguém. O pedido não foi gerado.',
 } as const;
 
 export const TEXTOS_PEDIDO = {
@@ -22,11 +23,12 @@ export const TEXTOS_PEDIDO = {
   // quando a busca automática está ligada; o envio à mão fica para a busca desligada.
   texto:
     'Gere o pedido. Com a busca automática do /construir ligada, ele pega o pedido gerado na busca seguinte (a cada 5 minutos), e o recebimento aparece no topo desta página. Com a busca desligada, baixe ou copie o JSON e grave-o na pasta pedidos/ da estruturaAutonoma.',
-  // C-28 (04), com o texto da 02-triagem do 0013 (D3), para revisão da ux-ui-design.
+  // C-28 (04); revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.2, T-07).
   avisoDadoPessoal:
-    'O pedido vai para o repositório git da estruturaAutonoma. Não deixe nome, e-mail, telefone ou CPF de qualquer pessoa ou do cliente no título, na descrição, na ESP nem no parecer de risco.',
-  // D3 do 0013: o rótulo da caixa e o erro dela quando o botão é usado com a caixa desmarcada.
-  confirmacao: 'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm dado pessoal de ninguém: nome, e-mail, telefone ou CPF.',
+    'O pedido vai para o repositório git da estruturaAutonoma. Antes de gerar, tire do título, da descrição, da ESP e do parecer de risco todo nome, e-mail, telefone ou CPF, de qualquer pessoa ou do cliente.',
+  // D3 do 0013: o rótulo da caixa e o erro dela quando o botão é usado com a caixa desmarcada. C-28 (04); revisto na
+  // 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.2, T-07).
+  confirmacao: 'Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm nome, e-mail, telefone nem CPF de ninguém.',
   semConfirmacao: 'Marque a confirmação para gerar o pedido.',
   gerar: 'Gerar Pedido de Construção',
   gerando: 'Gerando o pedido…',
@@ -43,11 +45,11 @@ export const TEXTOS_PEDIDO = {
   orientacao: 'Corrija criando uma versão nova da ESP e um pacote novo.',
 } as const;
 
-// D1 do 0013 (E5): uma linha por situação, textos da 02-triagem para revisão da ux-ui-design. Nenhuma traz valor do
-// pedido: só os caminhos fixos do pedido aparecem nelas.
+// D1 do 0013 (E5): uma linha por situação; revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.2, T-07).
+// Nenhuma traz valor do pedido: só os caminhos fixos do pedido aparecem nelas.
 const ORIENTACAO = {
-  nome: 'O nome do solicitante, inteiro ou em parte com inicial maiúscula, está nos campos da lista. Tire o nome e gere de novo.',
-  demanda: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados".',
+  nome: 'O nome do solicitante, inteiro ou só uma parte com inicial maiúscula, aparece nos campos da lista. Tire o nome desses campos e gere de novo.',
+  demanda: 'Título e descrição (demanda.titulo, demanda.descricao): corrija na demanda, em "Editar dados". Este pacote guarda a cópia antiga e não muda.',
   esp: 'ESP, critérios de aceite, definição de pronto, sistema e repositório: corrija numa versão nova da ESP.',
   risco: 'Parecer de risco (risco.conteudo): corrija num parecer de risco novo.',
   decisao: 'Opção escolhida (decisao.opcaoEscolhida): corrija num pacote novo.',

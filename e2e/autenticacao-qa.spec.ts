@@ -39,7 +39,7 @@ test('C-06 na tela: a 11ª tentativa de senha no minuto, do mesmo IP, mostra "Mu
   const decimaPrimeira = respostaDoLogin(page);
   await page.getByRole('button', { name: 'Continuar' }).click();
   expect((await decimaPrimeira).status()).toBe(429);
-  await expect(alerta(page)).toHaveText('Muitas tentativas. Aguarde um minuto e tente de novo.');
+  await expect(alerta(page)).toHaveText('Muitas tentativas. Por segurança, o acesso fica bloqueado por até 15 minutos. Espere e tente de novo.');
   await expect(page.locator(':focus')).toContainText('Muitas tentativas.');
   // A tela continua no passo 1, com o que foi digitado.
   await expect(page.getByRole('heading', { level: 1, name: 'Entrar' })).toBeVisible();

@@ -269,6 +269,47 @@ const PISO: Readonly<Record<string, number>> = {
   'test/estatico/detalhe-vigente-qa.test.ts': 28,
   'src/app/(painel)/demandas/[id]/detalhe-vigente-banco-qa.test.ts': 50,
   'src/components/dados-das-etapas-arquivamento-qa.test.ts': 15,
+  // 06-T01-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; GS-01, GS-06, GS-10, GS-11 e CA-03.6: todo estado alcançável
+  // do redutor do Sair contra as regras, com mutantes; textos do T-03 lidos da 03): contado no fim da etapa.
+  'src/components/casca/sair-qa.test.ts': 28,
+  // T02 do DEC-DEM-20261214-0021-v1 (GS-01 a GS-03, GS-05, GS-06, GS-10): contado no fim da tarefa.
+  'test/estatico/casca.test.ts': 32,
+  'src/components/casca/sair.test.ts': 63,
+  'src/components/casca/aviso-do-sair.test.ts': 22,
+  'e2e/casca-sair-falha.spec.ts': 23,
+  'e2e/casca-sair-estado.spec.ts': 23,
+  // 06-T02-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; B-4, GS-01, GS-02, GS-05, GS-06, GS-10, CA-03.6: conduzirSaida
+  // com o redutor de verdade, o aviso em todo estado alcançável, a guarda do GS-06 sem brecha e os outros fechamentos da
+  // gaveta durante o "Saindo…"): contado no fim da etapa.
+  'src/components/casca/sair-casca-qa.test.ts': 76,
+  'e2e/casca-sair-estado-qa.spec.ts': 28,
+  // T03 do DEC-DEM-20261214-0021-v1 (GS-05, GS-11; RF-04: "Fechar aviso", foco, folga de 12rem e anel do claro): contado
+  // no fim da tarefa. O aviso-do-sair.test.ts sobe de 16 para 22.
+  'e2e/casca-aviso-do-sair.spec.ts': 34,
+  // 06-T03-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; CA-04.1, CA-04.3, CA-04.4, GS-05, GS-11: o anel de "Fechar
+  // aviso" pelo efeito nos três lugares, a folga pelo scroll-padding-top, o aviso que atravessa a troca de tela pela
+  // gaveta, a segunda falha na gaveta e o aviso que volta depois de fechado): contado no fim da etapa.
+  'src/components/casca/aviso-do-sair-qa.test.ts': 16,
+  'e2e/casca-aviso-do-sair-qa.spec.ts': 46,
+  // T04 do DEC-DEM-20261214-0021-v1 (R-03; GS-07, GS-08, GS-09: a gaveta fecha no voltar e no avançar pelo popstate, só
+  // enquanto aberta, e a reserva de foco em "Menu" só é escrita e lida onde deve): contado no fim da tarefa.
+  'src/components/casca/voltar.test.ts': 24,
+  'e2e/casca-voltar.spec.ts': 28,
+  // 06-T04-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; GS-07, GS-09; CA-01.2, CA-01.5, CA-03.2, CA-03.3, CA-05.2: o
+  // ouvinte só de popstate e sem repassar o evento, a reserva em toda combinação de caminhos, a ligação gaveta, foco e
+  // cabeçalho pela fonte, o CA-05.2 de fato pelo voltar, o "Saindo…" que atravessa voltar e avanço, o histórico sem
+  // entrada nova, a reserva que não sobra e o computador como na 0.4.2): contado no fim da etapa.
+  'src/components/casca/voltar-qa.test.ts': 21,
+  'e2e/casca-voltar-qa.spec.ts': 70,
+  // T05 do DEC-DEM-20261214-0021-v1 (GS-12 a GS-15): contado no fim da tarefa.
+  'src/components/textos-0021.test.ts': 18,
+  'src/components/dados-da-demanda.test.ts': 70,
+  'src/components/dados-do-pedido.test.ts': 41,
+  'src/lib/auth-cliente.test.ts': 25,
+  // 06-T05-testes do DEC-DEM-20261214-0021-v1 (qa-automacao; CA-08.2, CA-08.4, GS-12, GS-13: as chaves das constantes
+  // tocadas, os 409 revistos na tela com o prefixo, nenhum texto revisto com id, nome ou e-mail, o texto do 429 só no 429
+  // e com o prazo do bloqueio real): contado no fim da etapa.
+  'src/components/textos-0021-qa.test.ts': 27,
 };
 export const linhasComExpect = (fonte: string): number => fonte.split('\n').filter((l) => l.includes('expect(')).length;
 

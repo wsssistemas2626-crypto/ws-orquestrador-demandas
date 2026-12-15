@@ -94,12 +94,12 @@ export class DadoIncoerenteNasEtapas extends Error {
   }
 }
 
-// Textos fixos do estado "indisponível" da barra e do cartão (02-triagem do 0020, para revisão da ux-ui-design): sem
-// etapa, estado, id de versão nem link.
+// Textos fixos do estado "indisponível" da barra e do cartão (02-triagem do 0020; revisto na 0.5.0, 03-ux-ui-design do
+// DEC-DEM-20261214-0021-v1, 8.1, T-04): sem etapa, estado, id de versão nem link.
 export const TEXTOS_ETAPAS_INDISPONIVEIS = {
-  barra: 'Etapas indisponíveis: os dados desta demanda estão incoerentes.',
+  barra: 'Etapas indisponíveis: alguns dados desta demanda se contradizem.',
   acao: 'Próxima ação indisponível.',
-  detalhe: 'Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.',
+  detalhe: 'Alguns dados desta demanda se contradizem. O resto da página continua valendo. Avise o responsável técnico.',
 } as const;
 
 export type EtapasEAcao = { etapas: EtapaDaDemanda[]; acao: ProximaAcao };

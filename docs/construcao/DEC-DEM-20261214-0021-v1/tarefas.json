@@ -1,0 +1,8 @@
+[
+  { "id": "T01", "titulo": "Redutor puro do estado do Sair, derivados e textos da casca (T-03)", "engenheiro": "engenheiro-frontend", "fase": "Estado do Sair", "risco": "baixo" },
+  { "id": "T02", "titulo": "Estado do Sair na casca: useSair, BotaoSair só de apresentação, AvisoDoSair e guarda CV-16 (GS-01 a GS-03)", "engenheiro": "engenheiro-frontend", "fase": "Estado do Sair", "risco": "alto" },
+  { "id": "T03", "titulo": "Fechar aviso, foco, folga de 12rem e contraste do aviso do Sair", "engenheiro": "engenheiro-frontend", "fase": "Estado do Sair", "risco": "baixo" },
+  { "id": "T04", "titulo": "A gaveta fecha no voltar e no avançar (popstate), com a reserva de foco em Menu", "engenheiro": "engenheiro-frontend", "fase": "Gaveta e voltar", "risco": "baixo" },
+  { "id": "T05", "titulo": "Passada de textos T-01 a T-11 por literal, com o teste contra a 03", "engenheiro": "engenheiro-frontend", "fase": "Textos", "risco": "medio" },
+  { "id": "T06", "titulo": "axe com a gaveta aberta em T03 a T12 e no 404, e versão 0.5.0", "engenheiro": "engenheiro-frontend", "fase": "Acessibilidade e versão", "risco": "baixo" }
+]

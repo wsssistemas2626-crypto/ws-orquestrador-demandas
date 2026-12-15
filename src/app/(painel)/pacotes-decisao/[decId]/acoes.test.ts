@@ -148,7 +148,9 @@ describe('registrarDecisaoNoPainel (T11)', () => {
     const r = await decidir(decId, v({ statusDecisao: 'aprovada', opcaoEscolhida: 'A' }));
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(errosDaApiDecisao(r, SEM_CTX).alerta).toBe('Não foi possível concluir: o pacote está desatualizado e não pode ser aprovado.');
+    expect(errosDaApiDecisao(r, SEM_CTX).alerta).toBe(
+      'Não foi possível concluir: o pacote está desatualizado: a demanda tem uma ESP ou um parecer de risco mais novo que o citado. Para aprovar, crie um pacote novo.',
+    );
     expect(await decidir(decId, v({ statusDecisao: 'devolvida', comentarios: 'Refazer (fictício)' }))).toEqual({ ok: true, dados: { decId, resultado: 'devolvida' } });
     expect((await obterDemanda(deps.db, demandaId)).status).toBe('em_analise');
     const segunda = await decidir(decId, v({ statusDecisao: 'arquivada' }));

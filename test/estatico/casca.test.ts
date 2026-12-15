@@ -2,6 +2,7 @@
 // prop do layout do servidor (da pessoa de exigirPessoa); "Sair" é a função de hoje (Better Auth, POST com Origin), num
 // componente só, e não existe link GET de saída. Varre o código da casca (src/components/casca/ e o header,
 // src/components/CabecalhoPainel.tsx), sem os testes e sem comentários. Casos plantados provam que cada regra reprova.
+// 0.5.0: o Sair passa ao useSair (GS-03), e a nona regra barra histórico e mensagens (GS-06).
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -21,6 +22,8 @@ const REGRAS: readonly Regra[] = [
   { nome: 'leitura do servidor', padrao: /from\s+'(?:next\/headers|[^']*\/(?:lib\/deps|db(?:\/[^']*)?|modules\/acesso\/(?:auth|exigir-pessoa|autorizar|matriz)))'/ },
   { nome: 'autorizar', padrao: /\bautorizar\s*\(/ },
   { nome: 'Server Action', padrao: /^\s*['"]use server['"]/m },
+  // 0.5.0 (GS-06 do DEC-DEM-20261214-0021-v1): o estado do Sair e a reserva de foco ficam só na memória do React.
+  { nome: 'histórico e mensagens', padrao: /\bhistory\s*\.\s*(?:pushState|replaceState|state)\b|\bpostMessage\s*\(/ },
 ];
 
 export function achadosDaCasca(arquivo: string, fonte: string): string[] {
@@ -37,12 +40,15 @@ describe('CV-16: a casca não decide acesso nem lê sessão no cliente', () => {
     expect(arquivos).toEqual(
       expect.arrayContaining([
         'src/components/CabecalhoPainel.tsx',
+        'src/components/casca/AvisoDoSair.tsx',
         'src/components/casca/BotaoSair.tsx',
         'src/components/casca/FocoNaTrocaDeTela.tsx',
         'src/components/casca/GavetaMenu.tsx',
         'src/components/casca/ItensDoMenu.tsx',
         'src/components/casca/foco.ts',
         'src/components/casca/navegacao.ts',
+        'src/components/casca/useSair.ts',
+        'src/components/casca/voltar.ts',
       ]),
     );
   });
@@ -60,6 +66,10 @@ describe('CV-16: a casca não decide acesso nem lê sessão no cliente', () => {
     expect(achadosDaCasca(x, "import { exigirPessoa } from '../../modules/acesso/exigir-pessoa';")).toEqual([`${x}: leitura do servidor`]);
     expect(achadosDaCasca(x, 'autorizar(pessoa, "listar_demandas");')).toEqual([`${x}: autorizar`]);
     expect(achadosDaCasca(x, "'use server';\nexport async function sair() {}")).toEqual([`${x}: Server Action`]);
+    expect(achadosDaCasca(x, "history.pushState({}, '', '/x');")).toEqual([`${x}: histórico e mensagens`]);
+    expect(achadosDaCasca(x, 'window.history.replaceState(null, "");')).toEqual([`${x}: histórico e mensagens`]);
+    expect(achadosDaCasca(x, 'const s = window.history.state;')).toEqual([`${x}: histórico e mensagens`]);
+    expect(achadosDaCasca(x, "window.parent.postMessage('x', '*');")).toEqual([`${x}: histórico e mensagens`]);
   });
 
   it('deixa passar o que é da casca: tipo do papel, cliente do Better Auth e comentário que cita o proibido', () => {
@@ -67,19 +77,23 @@ describe('CV-16: a casca não decide acesso nem lê sessão no cliente', () => {
     expect(achadosDaCasca(x, "import type { Papel } from '../../modules/acesso/ator';")).toEqual([]);
     expect(achadosDaCasca(x, "import { authClient } from '../../lib/auth-cliente';\nawait authClient().signOut();")).toEqual([]);
     expect(achadosDaCasca(x, '// nunca localStorage nem document.cookie\nconst a = 1;')).toEqual([]);
+    expect(achadosDaCasca(x, "window.addEventListener('popstate', aoVoltar);\nconst c = window.location.pathname;")).toEqual([]);
   });
 
   it('nenhum arquivo da casca lê sessão, cookie ou armazenamento do navegador, nem chama rota por conta própria', () => {
     expect(arquivos.flatMap((a) => achadosDaCasca(a, ler(a)))).toEqual([]);
   });
 
-  it('"Sair" é a função de hoje: authClient().signOut() e depois /entrar, só no BotaoSair, e sem link', () => {
-    const sair = semComentario(ler('src/components/casca/BotaoSair.tsx'));
+  it('"Sair" é a função de hoje: authClient().signOut() e depois /entrar, só no useSair, e sem link na casca (GS-03)', () => {
+    const sair = semComentario(ler('src/components/casca/useSair.ts'));
     expect(sair).toMatch(/await authClient\(\)\.signOut\(\);/);
     expect(sair).toMatch(/router\.replace\('\/entrar'\);/);
-    expect(sair).not.toMatch(/<a\b|<Link\b|\bhref\b/);
+    for (const a of ['src/components/casca/useSair.ts', 'src/components/casca/BotaoSair.tsx', 'src/components/casca/AvisoDoSair.tsx'])
+      expect(semComentario(ler(a)), a).not.toMatch(/<a\b|<Link\b|\bhref\b/);
+    for (const a of ['src/components/CabecalhoPainel.tsx', 'src/components/casca/GavetaMenu.tsx'])
+      expect(semComentario(ler(a)), a).not.toMatch(/<a\b|<Link\b|\bhref\s*=\s*[{'"`]/);
     const comSignOut = arquivos.filter((a) => /\bsignOut\b/.test(semComentario(ler(a))));
-    expect(comSignOut).toEqual(['src/components/casca/BotaoSair.tsx']);
+    expect(comSignOut).toEqual(['src/components/casca/useSair.ts']);
   });
 
   it('o layout do painel passa nome e papel da pessoa de exigirPessoa ao header, por prop', () => {

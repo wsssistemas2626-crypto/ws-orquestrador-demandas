@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Versão | 0.4.2 (`package.json`) |
-| Atualizado em | 30/11/2026 (0.4.2: confirmação da demanda de integração na aprovação e na geração, aviso de falha no Sair, etapas "indisponível" no detalhe, prazo da transação e auditoria do CI sem `--prod`); 14/11/2026 (0.4.1: situação do pedido para o `/construir`, D1 com o nome da criação, arquivamento com pacote em vigor, avisos da T11, C-27 e migration pelo serviço `migrar`); 13/11/2026 (0.4.0: andamento do Pedido de Construção informado pelo `/construir`); 12/11/2026 (0.3.1: correções da revisão da 0.3.0 antes dos tokens de produção; 0.3.0: integrações `awave` e `construir`) |
+| Versão | 0.5.0 (`package.json`) |
+| Atualizado em | 15/12/2026 (0.5.0: gaveta que fecha com o voltar no celular, aviso de falha do Sair no cabeçalho e textos das telas revistos); 30/11/2026 (0.4.2: confirmação da demanda de integração na aprovação e na geração, aviso de falha no Sair, etapas "indisponível" no detalhe, prazo da transação e auditoria do CI sem `--prod`); 14/11/2026 (0.4.1: situação do pedido para o `/construir`, D1 com o nome da criação, arquivamento com pacote em vigor, avisos da T11, C-27 e migration pelo serviço `migrar`); 13/11/2026 (0.4.0: andamento do Pedido de Construção informado pelo `/construir`); 12/11/2026 (0.3.1: correções da revisão da 0.3.0 antes dos tokens de produção; 0.3.0: integrações `awave` e `construir`) |
 | Dono do sistema | Fabiano (CTO) |
 | Dono deste documento | `documentacao-tecnica` |
 | Repositório | `wsssistemas2626-crypto/ws-orquestrador-demandas` (privado) |
@@ -88,6 +88,17 @@ A 0.4.2 é um lote de débito técnico só de código, sem migration, rota, tela
 - com dado incoerente nas etapas, o detalhe da demanda abre e mostra a barra e a Próxima ação como indisponíveis
   ([manual, cap. 08](docs/manual-tecnico/08-painel.md#demanda-t05-rf-08-a-rf-10)).
 
+A 0.5.0 mexe só na interface do painel e nos textos, sem migration, rota, mudança de API, pacote nem variável de
+ambiente novos ([CHANGELOG](CHANGELOG.md)):
+
+- no celular, a gaveta do menu fecha com o voltar e o avançar do navegador e com o voltar do aparelho; a página volta a
+  rolar, e o foco volta ao botão "Menu" ([manual, cap. 08](docs/manual-tecnico/08-painel.md#casca-e-gaveta-rf-03-rf-04));
+- o estado do "Sair" é da casca: fechar a gaveta durante o "Saindo…" não descarta mais o aviso de falha, que aparece no
+  cabeçalho com `role="status"` e só some por "Fechar aviso" ou por nova tentativa
+  ([manual, cap. 08](docs/manual-tecnico/08-painel.md#sair-e-o-aviso-de-falha-050));
+- os textos que esperavam a `ux-ui-design` foram revistos numa passada só, sem mudar regra; o 429 do login agora diz
+  que o acesso fica bloqueado por até 15 minutos ([manual, cap. 08](docs/manual-tecnico/08-painel.md#textos-revistos-050)).
+
 ## Onde está cada coisa
 
 | Assunto | Documento |
@@ -102,6 +113,7 @@ A 0.4.2 é um lote de débito técnico só de código, sem migration, rota, tela
 | Spec e plano das integrações (0.3.0, 20 tarefas; a 0.3.1 mudou o que o manual e o CHANGELOG descrevem) | [spec](docs/superpowers/specs/2026-11-11-ws-orquestrador-demandas-integracoes-design.md) e [plano](docs/superpowers/plans/2026-11-11-ws-orquestrador-demandas-plano.md) |
 | Spec e plano do andamento do Pedido de Construção (0.4.0, 14 tarefas) | [spec](docs/superpowers/specs/2026-11-12-ws-orquestrador-demandas-andamento-design.md) e [plano](docs/superpowers/plans/2026-11-12-ws-orquestrador-demandas-plano.md) |
 | Spec e plano das sobras da 0.1.13 e da 0.4.0 (0.4.1, 14 tarefas) | [spec](docs/superpowers/specs/2026-11-13-ws-orquestrador-demandas-sobras-design.md) e [plano](docs/superpowers/plans/2026-11-13-ws-orquestrador-demandas-sobras-plano.md) |
+| Spec e plano da gaveta, do Sair e dos textos (0.5.0, 6 tarefas) | [spec](docs/superpowers/specs/2026-12-14-ws-orquestrador-demandas-gaveta-sair-textos-design.md) e [plano](docs/superpowers/plans/2026-12-14-ws-orquestrador-demandas-plano.md) |
 
 ## Requisitos da máquina
 

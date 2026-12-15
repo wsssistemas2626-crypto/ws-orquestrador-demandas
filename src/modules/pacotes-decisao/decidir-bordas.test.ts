@@ -202,7 +202,7 @@ describe('M-08: decidir DEC de demanda em status final', () => {
   });
 
   it('o texto da recusa é fixo e em minúscula (a tela acrescenta o prefixo)', () => {
-    expect(MENSAGENS_DECISAO.demandaFinal).toBe('a demanda está em status final; o pacote não pode mais ser decidido.');
+    expect(MENSAGENS_DECISAO.demandaFinal).toBe('a demanda já está em Entregue ou Encerrada. Nesses status, o pacote não pode mais ser decidido.');
   });
 });
 

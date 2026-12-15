@@ -3,15 +3,87 @@
 Registro do que entra em cada versão do WS Orquestrador de Demandas e do que fica pendente. Dono:
 `documentacao-tecnica` (sistema: Fabiano).
 
+## 0.5.0 — 2026-12-15
+
+Melhoria do pedido `DEC-DEM-20261214-0021-v1` (cadeia completa, risco baixo): **navegação no celular e textos das
+telas**. Fabiano aprovou, como CTO, em 14/12/2026. Base: a `main` da 0.4.2 (`7053565`). Spec:
+`docs/superpowers/specs/2026-12-14-ws-orquestrador-demandas-gaveta-sair-textos-design.md`; plano, com 6 tarefas:
+`docs/superpowers/plans/2026-12-14-ws-orquestrador-demandas-plano.md`. É também o 2º pedido de medição do gancho do
+`/construir` (CA-P6-13), o que não muda o escopo.
+
+Só interface e texto. **Sem migration**, rota, mudança de API, fila, job, processo, pacote, dependência nem variável de
+ambiente novos; o `package.json` muda só a versão.
+
+Ainda não foi publicada. O merge e a publicação são de Fabiano (área sensível `autenticacao`), pela "Publicação 0.4.2 →
+0.5.0" do `docs/operacao/deploy.md`, seção 5. A volta é só trocar a imagem para a 0.4.2, sem restaurar o banco: o
+ensaio na homologação passou com `volta_sem_restaurar: true` e `alteram_dado: false` (seção 6, "Volta da 0.5.0").
+
+- **Gaveta que fecha com o voltar (R-03, ORQ-29):** no celular, com a gaveta do menu aberta, o voltar ou o avançar do
+  navegador, o gesto de voltar e o botão de voltar do aparelho fecham a gaveta, com mudança de caminho, de consulta ou
+  de fragmento. A página volta a rolar e o foco volta ao botão "Menu", e não ao título da tela nova. A gaveta continua
+  o `<dialog>` nativo, com o foco preso dentro dela e o Esc fechando, e não grava entrada no histórico
+  ([manual, cap. 08](docs/manual-tecnico/08-painel.md#casca-e-gaveta-rf-03-rf-04)).
+- **Aviso de falha do Sair que não some (B-4):** o estado do Sair passa do botão à casca do painel. Fechar a gaveta
+  durante o "Saindo…" não descarta mais o resultado: se a saída falhar, o aviso aparece no cabeçalho, com
+  `role="status"` (era `role="alert"`), e só some quando a pessoa o fecha pelo botão novo "Fechar aviso" ou tenta sair
+  de novo. O aviso continua na troca de tela, e a segunda falha é anunciada de novo. No celular, a barra mostra a linha
+  "Saindo…" com a gaveta fechada, e a folga do topo cresce enquanto o aviso está na barra. No computador, o Sair
+  funciona como na 0.4.2 ([manual, cap. 08](docs/manual-tecnico/08-painel.md#sair-e-o-aviso-de-falha-050)).
+- **Textos revistos (ORQ-25):** uma passada única da `ux-ui-design` pelos textos pendentes T-01 a T-13, aplicada só por
+  literal no código e no manual: os 409 de integração não confirmada, de status final e de pacote desatualizado na
+  decisão e na geração do pedido; o aviso do Sair; a barra e o cartão "indisponível" da T05; o aviso de dado pessoal, a
+  caixa de confirmação, o 422 sem a confirmação e duas linhas da orientação do pedido na T11; a dica do nome e o aviso
+  de minimização na T04 e na T06; o 429 do login e da verificação em duas etapas; e a falha ao copiar na T02. Status,
+  `erro` e chaves das respostas 409 e 422 não mudam: só o texto de `mensagem`
+  ([manual, cap. 08](docs/manual-tecnico/08-painel.md#textos-revistos-050)).
+- **429 do login (T-09, muda sentido, aceito por Fabiano em 14/12/2026):** o texto passa a "Muitas tentativas. Por
+  segurança, o acesso fica bloqueado por até 15 minutos. Espere e tente de novo.". O de antes prometia uma espera menor
+  que o bloqueio da verificação por conta, que dura 15 minutos.
+- **Testes:** e2e novos do voltar com a gaveta aberta e do Sair com a resposta retida e com falha simulada, nas duas
+  larguras; axe com a gaveta aberta em todas as telas da casca e com o aviso visível; a guarda estática da casca exige
+  um só dono do encerramento da sessão (`useSair.ts`) e reprova `pushState`, `replaceState`, `history.state` e
+  `postMessage` na casca.
+
+Verificação da etapa de entrega (commit `b390e38` do ramo): `pnpm test` com 9632 de 9632 testes; `pnpm lint` e
+`pnpm typecheck` limpos; `docker build` local, com 1,78 GB em disco e 443 MB de conteúdo; e2e contra a homologação,
+326 aprovados; ensaio de volta aprovado.
+
+Limites conhecidos:
+
+- o voltar no aparelho real não foi conferido: no Chrome do Android, o voltar do aparelho pode só fechar a gaveta, sem
+  trocar de tela; no Safari do iOS, o gesto fecha e volta a tela. Os e2e rodam só no Chromium;
+- abrir ou fechar a gaveta com o aviso visível troca o aviso de região, e o leitor de tela pode lê-lo de novo ou, ao
+  reabrir, não lê-lo; a falha durante o "Saindo…" é anunciada (B-02 da revisão, ADR-44);
+- se a saída der certo e a ida a `/entrar` não concluir, o botão fica em "Saindo…" até recarregar a página: não há
+  tempo limite no cliente (B-01 da revisão, D-01);
+- o aviso do Sair não sobrevive à recarga da página (ADR-46);
+- a T02 continua sem texto próprio para a senha vazia (T-10, fora do escopo);
+- as capturas do manual não foram regravadas e mostram os textos anteriores à 0.5.0.
+
+Pendências abertas:
+
+- **Antes do merge (Fabiano):** o passo 1 da "Publicação 0.4.2 → 0.5.0" do `deploy.md`: "Auto Deploy" desligado,
+  conferir que a produção roda `7053565`, rotular as imagens em uso como `:v0.4.2` no dia e decidir sobre os segredos
+  de webhook (com eles, o merge publica sozinho);
+- o roteiro de aceite em celular real, com o Android e o iPhone (`07-qa-funcional.md` do pedido, seção 5);
+- o PR com CI verde (definição de pronto do pedido): nenhuma entrega até esta etapa registra o PR nem o resultado do
+  CI dele;
+- `pnpm audit --prod` acusa 15 achados moderados, nenhum alto ou crítico; 7 são do `next` até 16.4.4, corrigidos na
+  16.4.5. Recomendação: um pedido próprio para a atualização. Não bloqueia esta versão;
+- reforços da guarda estática da casca, sem defeito no código de hoje (B-03 e B-04 da revisão);
+- testes instáveis fora deste pedido, que podem deixar o CI vermelho de forma intermitente: `scripts/scripts.test.ts`
+  (tempo limite na trava do seed) e o limite de relógio real de `src/modules/dados-pessoais/minimizar.test.ts`;
+- fechar R-03 (ORQ-29), B-4 e ORQ-25 na lista de débito técnico, depois do merge (maestro).
+
 ## 0.4.2 — 2026-11-30
 
 Correção do pedido `DEC-DEM-20261130-0020-v1` (cadeia curta, risco médio): lote de débito técnico só de código, com
 seis itens. Base: a `main` da 0.4.1 (`a06e5be`), em produção desde 16/11. Sem migration, rota, tela, fila, job, pacote
 nem variável de ambiente novos.
 
-Ainda não foi publicada. O merge e a publicação são de Fabiano, pela "Publicação 0.4.1 → 0.4.2" do
-`docs/operacao/deploy.md`, seção 5. Antes do merge, a consulta só leitura em produção. A volta é só trocar a imagem
-para a 0.4.1.
+Merge do PR #21 na `main` (`7053565`). Pelo registro da operação, foi publicada em produção em 30/11/2026; a etapa de
+entrega da 0.5.0 não conferiu a produção (`docs/operacao/deploy.md`, seção 4). O roteiro, a "Publicação 0.4.1 →
+0.4.2" do `deploy.md`, seção 5, fica como registro. A volta é só trocar a imagem para a 0.4.1.
 
 - **Confirmação da demanda de integração (ORQ-05):** aprovar o pacote de decisão e gerar o Pedido de Construção de
   demanda de integração ainda não confirmada por uma pessoa respondem 409, sem gravar nada. Devolver, arquivar e criar
@@ -33,7 +105,7 @@ Limites conhecidos:
 - o limite próprio do sair permite mais carga por IP; a rota exige sessão e Origin (B-2);
 - se o banco falhar ao apagar a sessão, a biblioteca de autenticação responde sucesso, não há aviso, e a sessão vale
   até expirar para quem tiver o token; já era assim (B-3);
-- no celular, fechar a gaveta durante o "Saindo…" descarta o aviso de falha (B-4);
+- no celular, fechar a gaveta durante o "Saindo…" descarta o aviso de falha (B-4; corrigido na 0.5.0);
 - o estado "indisponível" não tem teste e2e nem medida de contraste; a cobertura é a dos testes de página;
 - as 20 execuções seguidas valem só para os três arquivos de teste do ORQ-09; a suíte inteira rodou verde 3 vezes nas
   etapas de correção e regressão, e não 20;

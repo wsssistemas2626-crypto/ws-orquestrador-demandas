@@ -44,6 +44,8 @@ const NAO_TEXTUAL: ReadonlyArray<readonly [string, string]> = [
   ['tinta-suave', 'branco'], ['tinta-suave', 'superficie'], ['acao', 'branco'], ['marinho', 'branco'],
   ['acao-escura', 'branco'], ['acao-escura', 'superficie'], ['acao-escura', 'nevoa'],
   ['branco', 'marinho'], ['branco', 'marinho-luz'], ['azul-claro', 'marinho-luz'], ['azul-claro', 'marinho'],
+  // 0.5.0 (03, 6.4 do DEC-DEM-20261214-0021-v1): o anel de foco na caixa do aviso do Sair e o ícone de "Fechar aviso".
+  ['acao-escura', 'erro-fundo'], ['erro', 'erro-fundo'],
 ];
 // 03, 2.2: pares vetados — o teste prova que continuam abaixo (e por isso nunca podem ser usados como texto).
 const VETADOS: ReadonlyArray<readonly [string, string, number]> = [

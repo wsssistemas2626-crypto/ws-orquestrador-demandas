@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:3200",
+  "verificacoes": [
+    {
+      "nome": "subir",
+      "ok": true,
+      "detalhe": "http://127.0.0.1:3200"
+    },
+    {
+      "nome": "saude",
+      "ok": true,
+      "detalhe": "http://127.0.0.1:3200/api/saude respondeu 200"
+    },
+    {
+      "nome": "e2e",
+      "ok": true,
+      "detalhe": "326 passed"
+    },
+    {
+      "nome": "derrubar",
+      "ok": true,
+      "detalhe": "projeto e volumes removidos"
+    },
+    {
+      "nome": "mesmo_codigo",
+      "ok": true,
+      "detalhe": "55290cc do início ao fim"
+    }
+  ],
+  "pedido": "DEC-DEM-20261214-0021-v1",
+  "nome": "homologar",
+  "sha": "55290cc6f9d362f3487f8bebadefa0ccd9a50636",
+  "ambiente": "",
+  "em": "2026-12-15T11:21:15.562Z"
+}

@@ -26,7 +26,9 @@ export const MENSAGENS_ENTRAR = {
   seisDigitos: 'O código precisa ter 6 dígitos.',
   codigoInvalido: 'Código inválido ou expirado. Confira se o relógio do celular está certo e tente de novo.',
   recuperacaoInvalida: 'Código de recuperação inválido ou já usado.',
-  muitasTentativas: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+  // Revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.1, T-09: muda sentido, aceito por Fabiano na P1
+  // em 14/12/2026).
+  muitasTentativas: 'Muitas tentativas. Por segurança, o acesso fica bloqueado por até 15 minutos. Espere e tente de novo.',
   tempoAcabou: 'O tempo para digitar o código acabou. Entre de novo.',
 } as const;
 
@@ -35,7 +37,8 @@ export const MENSAGENS_2FA = {
   senhaIncorreta: 'Senha incorreta.',
   codigoInvalido: 'Código inválido. Confira se o relógio do celular está certo e digite o código atual.',
   marqueQueGuardou: 'Marque que guardou os códigos para concluir.',
-  naoCopiou: 'Não foi possível copiar. Selecione os códigos e copie com Ctrl+C.',
+  // Revisto na 0.5.0 (03-ux-ui-design do DEC-DEM-20261214-0021-v1, 8.1, T-11).
+  naoCopiou: 'Não foi possível copiar. Selecione o texto e copie com Ctrl+C.',
   chaveCopiada: 'Chave copiada.',
   codigosCopiados: 'Códigos copiados.',
   ativada: 'Verificação em duas etapas ativada.',

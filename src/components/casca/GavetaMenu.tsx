@@ -9,12 +9,18 @@
 // "Fechar menu", clique no véu e o item da tela atual, com o foco de volta em "Menu"; item de outra tela fecha sem
 // devolver o foco (o FocoNaTrocaDeTela o põe no h1 da tela nova); a janela que passa a 768 px fecha e põe o foco no
 // main. Enquanto aberta, a página atrás não rola (classe `gaveta-aberta` no html, por classList).
+//
+// 0.5.0: o estado do Sair é da casca (CabecalhoPainel); a gaveta só o mostra (ADR-43, ADR-44). Fecha também na volta ou
+// no avanço do histórico (R-03), sem pushState (ADR-41, ADR-42).
 import { useEffect, useRef, type RefObject } from 'react';
 import { Botao } from '../Botao';
 import { MarcaWs } from '../marca/MarcaWs';
+import { AvisoDoSair } from './AvisoDoSair';
 import { BotaoSair } from './BotaoSair';
 import { focaveisEm, proximoIndiceCircular } from './foco';
 import { Icone, ItensDoMenu } from './ItensDoMenu';
+import type { ControleDoSair, LocalDoAviso } from './sair';
+import { ouvirVoltar, reservaDoVoltar } from './voltar';
 
 export const ID_GAVETA = 'gaveta-menu';
 const ID_FECHAR = 'gaveta-menu-fechar';
@@ -30,16 +36,25 @@ type Props = {
   conta: string;
   botaoMenu: RefObject<HTMLButtonElement | null>;
   aoFechar: () => void;
+  controleDoSair: ControleDoSair;
+  localAtivoDoAviso: LocalDoAviso;
+  reservaDeFoco: RefObject<string | null>;
 };
 
-export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar }: Props) {
+export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar, controleDoSair, localAtivoDoAviso, reservaDeFoco }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const botaoSair = useRef<HTMLButtonElement>(null);
   const destino = useRef<Destino>('menu');
   // O aoFechar mais novo, sem refazer os ouvintes do <dialog> a cada renderização.
   const aoFecharAtual = useRef(aoFechar);
   useEffect(() => {
     aoFecharAtual.current = aoFechar;
   }, [aoFechar]);
+  // O caminho da tela que está à vista, para o ouvinte do voltar comparar com o endereço novo.
+  const caminhoAtual = useRef(caminho);
+  useEffect(() => {
+    caminhoAtual.current = caminho;
+  }, [caminho]);
 
   function fechar(d: Destino) {
     destino.current = d;
@@ -108,6 +123,20 @@ export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar }: Prop
     return () => mq.removeEventListener('change', aoMudar);
   }, [aberta]);
 
+  // R-03 (ADR-41): com a gaveta aberta, a página está inerte, e as únicas mudanças de endereço possíveis são o item da
+  // gaveta (que já fecha) e a travessia do histórico. Esta fecha pelo caminho de Esc e véu (evento close), com o foco
+  // em "Menu"; se o caminho mudou, reserva o foco para "Menu" (ADR-42), e o h1 da tela nova não o toma.
+  useEffect(() => {
+    const dialogo = ref.current;
+    if (!aberta || !dialogo) return;
+    return ouvirVoltar(window, () => {
+      if (!dialogo.open) return;
+      reservaDeFoco.current = reservaDoVoltar(caminhoAtual.current, window.location.pathname);
+      destino.current = 'menu';
+      dialogo.close();
+    });
+  }, [aberta, reservaDeFoco]);
+
   // Item da tela atual: fecha e devolve o foco a "Menu". Item de outra tela: fecha e deixa o foco para a tela nova.
   const aoEscolher = (href: string) => fechar(href === caminho ? 'menu' : 'nenhum');
 
@@ -136,7 +165,16 @@ export function GavetaMenu({ aberta, caminho, conta, botaoMenu, aoFechar }: Prop
           </nav>
           <div className="mt-auto flex flex-col gap-3 border-t border-marinho-luz pt-4">
             <p className="text-sm text-texto-claro">{conta}</p>
-            <BotaoSair className="w-full" />
+            <AvisoDoSair
+              estado={controleDoSair.estado}
+              local="gaveta"
+              localAtivo={localAtivoDoAviso}
+              aoFechar={() => {
+                botaoSair.current?.focus();
+                controleDoSair.fecharAviso();
+              }}
+            />
+            <BotaoSair estado={controleDoSair.estado} aoSair={controleDoSair.sair} refDoBotao={botaoSair} className="w-full" />
           </div>
         </div>
       ) : null}

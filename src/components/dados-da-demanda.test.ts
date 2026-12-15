@@ -56,10 +56,10 @@ describe('textos da 03, T04 e T06', () => {
     // Os exemplos de partícula têm 3 letras ou mais ("da" tem 2 e já fica de fora pelo mínimo; B-1 da revisão de
     // segurança da 04 do 0012).
     expect(TEXTOS_DEMANDA.avisoMinimizacao).toBe(
-      'O agente recebe só o texto, sem a origem e com e-mails, telefones, CPF e CNPJ trocados por marcadores. O nome do solicitante também vira marcador, e cada parte com 3 letras ou mais, fora partículas como dos, das e Júnior, quando escrita com inicial maiúscula; nomes de outras pessoas, não. Você revisa a proposta antes de qualquer decisão.',
+      'O agente recebe só o texto, sem a origem. E-mails, telefones, CPF e CNPJ viram marcadores. O nome do solicitante também vira marcador, inteiro ou em partes: cada parte com 3 letras ou mais e escrita com inicial maiúscula, fora partículas como dos, das e Júnior. Nomes de outras pessoas não são trocados. Você revisa a proposta antes de qualquer decisão.',
     );
     expect(TEXTOS_DEMANDA.dicaNome).toBe(
-      'O campo não vai ao agente de IA. Evite repetir o nome no texto: o sistema troca o nome do solicitante, mas não o de outras pessoas nem a parte do nome escrita toda em minúscula.',
+      'Este campo não vai ao agente de IA. Evite repetir o nome no texto: o sistema troca o nome do solicitante por um marcador, mas não troca o de outras pessoas nem a parte do nome escrita toda em minúscula.',
     );
     expect(TEXTOS_DEMANDA.dicaTexto).toBe(
       'Cole o e-mail, a mensagem ou o formulário como chegou. Este texto é dado pessoal de terceiro: fica guardado por 90 dias e depois é apagado.',

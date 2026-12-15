@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GavetaMenu } from './GavetaMenu';
 import { ItensDoMenu } from './ItensDoMenu';
 import { LINKS } from './navegacao';
+import { ESTADO_INICIAL_DO_SAIR, type ControleDoSair } from './sair';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/demandas',
@@ -17,9 +18,21 @@ vi.mock('next/navigation', () => ({
 }));
 
 const CONTA = 'Pessoa Ficticia CTO (CTO)';
+const CONTROLE_PARADO: ControleDoSair = { estado: ESTADO_INICIAL_DO_SAIR, sair: () => undefined, fecharAviso: () => undefined };
 
 const gavetaAberta = (caminho: string | null) =>
-  renderToStaticMarkup(h(GavetaMenu, { aberta: true, caminho, conta: CONTA, botaoMenu: { current: null }, aoFechar: () => undefined }));
+  renderToStaticMarkup(
+    h(GavetaMenu, {
+      aberta: true,
+      caminho,
+      conta: CONTA,
+      botaoMenu: { current: null },
+      aoFechar: () => undefined,
+      controleDoSair: CONTROLE_PARADO,
+      localAtivoDoAviso: 'gaveta',
+      reservaDeFoco: { current: null },
+    }),
+  );
 
 type Elemento = ReactElement<Record<string, unknown> & { children?: unknown }>;
 
@@ -93,7 +106,16 @@ describe('gaveta aberta (03, 3.3; D-09): conteúdo, ordem e marca sem link', () 
 
   it('o texto da conta chega por prop e sai escapado (nada de HTML vindo do nome)', () => {
     const s = renderToStaticMarkup(
-      h(GavetaMenu, { aberta: true, caminho: '/demandas', conta: '<img src=x onerror=alert(1)> (CTO)', botaoMenu: { current: null }, aoFechar: () => undefined }),
+      h(GavetaMenu, {
+        aberta: true,
+        caminho: '/demandas',
+        conta: '<img src=x onerror=alert(1)> (CTO)',
+        botaoMenu: { current: null },
+        aoFechar: () => undefined,
+        controleDoSair: CONTROLE_PARADO,
+        localAtivoDoAviso: 'gaveta',
+        reservaDeFoco: { current: null },
+      }),
     );
     expect(s).not.toContain('<img');
     expect(s).toContain('&lt;img src=x onerror=alert(1)&gt; (CTO)');

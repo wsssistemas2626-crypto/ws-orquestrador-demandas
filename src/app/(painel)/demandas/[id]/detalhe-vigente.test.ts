@@ -271,7 +271,7 @@ describe('T05 com o DEC mais novo arquivado: leitura do vigente (G9; CV-09)', ()
       substituirDestinoDoLog(null);
     }
     // A barra e o cartão: só os textos fixos, sem etapa, estado, id do DEC lido, link nem linha de Próxima ação.
-    expect(p).toContain('Etapas indisponíveis: os dados desta demanda estão incoerentes.');
+    expect(p).toContain('Etapas indisponíveis: alguns dados desta demanda se contradizem.');
     expect(itensDaBarra(p)).toEqual([]);
     expect(p).not.toContain('data-marca=');
     expect(p).not.toContain('aria-current="step"');
@@ -279,7 +279,7 @@ describe('T05 com o DEC mais novo arquivado: leitura do vigente (G9; CV-09)', ()
     expect(p).not.toContain(`DEC-${ID}-v7`);
     const c = cartao(p);
     expect(c).toContain('Próxima ação indisponível.');
-    expect(c).toContain('Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.');
+    expect(c).toContain('Alguns dados desta demanda se contradizem. O resto da página continua valendo. Avise o responsável técnico.');
     expect(c).not.toContain('Quem age:');
     expect(c).not.toContain('<a ');
     expect(c).not.toContain('Gerar o Pedido de Construção');

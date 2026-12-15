@@ -130,9 +130,9 @@ describe('ORQ-19: etapasOuIndisponivel', () => {
 describe('ORQ-19: os textos de indisponível', () => {
   it('são os textos fixos da 02-triagem, sem id nem estado', () => {
     expect(TEXTOS_ETAPAS_INDISPONIVEIS).toEqual({
-      barra: 'Etapas indisponíveis: os dados desta demanda estão incoerentes.',
+      barra: 'Etapas indisponíveis: alguns dados desta demanda se contradizem.',
       acao: 'Próxima ação indisponível.',
-      detalhe: 'Os dados desta demanda estão incoerentes. O restante da página continua valendo. Avise o responsável técnico.',
+      detalhe: 'Alguns dados desta demanda se contradizem. O resto da página continua valendo. Avise o responsável técnico.',
     });
   });
 });

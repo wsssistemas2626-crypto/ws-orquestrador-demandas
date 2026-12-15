@@ -615,10 +615,10 @@ describe('T11: Pedido de Construção (T44)', () => {
     // D3 do 0013: o aviso novo e, entre ele e o botão, a caixa desmarcada com rótulo associado e obrigatória; o botão
     // continua habilitado (validação no envio).
     expect(secao).toContain(
-      'O pedido vai para o repositório git da estruturaAutonoma. Não deixe nome, e-mail, telefone ou CPF de qualquer pessoa ou do cliente no título, na descrição, na ESP nem no parecer de risco.',
+      'O pedido vai para o repositório git da estruturaAutonoma. Antes de gerar, tire do título, da descrição, da ESP e do parecer de risco todo nome, e-mail, telefone ou CPF, de qualquer pessoa ou do cliente.',
     );
     expect(secao).toMatch(
-      /<input type="checkbox" id="confirma-sem-dado-pessoal" aria-required="true"[^>]*\/><label for="confirma-sem-dado-pessoal">Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm dado pessoal de ninguém: nome, e-mail, telefone ou CPF\.<\/label>/,
+      /<input type="checkbox" id="confirma-sem-dado-pessoal" aria-required="true"[^>]*\/><label for="confirma-sem-dado-pessoal">Confirmo que o título, a descrição, a ESP e o parecer de risco deste pacote não têm nome, e-mail, telefone nem CPF de ninguém\.<\/label>/,
     );
     expect(secao).not.toMatch(/id="confirma-sem-dado-pessoal"[^>]*checked/);
     expect(secao.search('id="confirma-sem-dado-pessoal"')).toBeGreaterThan(secao.search('O pedido vai para o repositório git'));

@@ -64,7 +64,7 @@ describe('T04 Nova demanda: modo manual (agente desligado ou suspenso)', () => {
     );
     expect(p).toContain('Um identificador da mensagem, sem endereço de e-mail.');
     expect(p).toContain(
-      'O campo não vai ao agente de IA. Evite repetir o nome no texto: o sistema troca o nome do solicitante, mas não o de outras pessoas nem a parte do nome escrita toda em minúscula.',
+      'Este campo não vai ao agente de IA. Evite repetir o nome no texto: o sistema troca o nome do solicitante por um marcador, mas não troca o de outras pessoas nem a parte do nome escrita toda em minúscula.',
     );
     expect(p).not.toContain('Ele não é enviado ao agente de IA.');
     expect(p).toContain('Só a referência: o arquivo não é enviado ao sistema.');
@@ -130,7 +130,7 @@ describe('T04 Nova demanda: agente orquestrador ligado', () => {
   it('aviso de minimização e o botão "Enviar ao agente"', () => {
     const p = nova({ estado: 'disponivel' });
     expect(p).toContain(
-      'O agente recebe só o texto, sem a origem e com e-mails, telefones, CPF e CNPJ trocados por marcadores. O nome do solicitante também vira marcador, e cada parte com 3 letras ou mais, fora partículas como dos, das e Júnior, quando escrita com inicial maiúscula; nomes de outras pessoas, não. Você revisa a proposta antes de qualquer decisão.',
+      'O agente recebe só o texto, sem a origem. E-mails, telefones, CPF e CNPJ viram marcadores. O nome do solicitante também vira marcador, inteiro ou em partes: cada parte com 3 letras ou mais e escrita com inicial maiúscula, fora partículas como dos, das e Júnior. Nomes de outras pessoas não são trocados. Você revisa a proposta antes de qualquer decisão.',
     );
     expect(p).not.toContain('sem o nome do solicitante');
     expect(p).toMatch(/<button type="submit"[^>]*>Enviar ao agente<\/button>/);
